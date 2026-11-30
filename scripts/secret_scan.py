@@ -8,6 +8,8 @@ gitleaks is downloaded at a pinned version and verified against its official
 checksum; a modified file is never run. Findings are masked, so secret values
 are not printed. Reviewed false positives go in the project's .gitleaksignore.
 """
+from __future__ import annotations
+
 import hashlib
 import io
 import json
@@ -30,6 +32,8 @@ PAKETLER = {
     ("Linux", "x86_64"): ("linux_x64.tar.gz", "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"),
     ("Linux", "aarch64"): ("linux_arm64.tar.gz", "e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080"),
     ("Linux", "armv7l"): ("linux_armv7.tar.gz", "8d39f0d94ba0d774b2282187656fb039a2d82893ec1fd6be7d7121aae759a57d"),
+    # 64 bit ARM çekirdek + 32 bit sistem: 32 bit (armv7) paketi çalışır
+    ("Linux", "armv8l"): ("linux_armv7.tar.gz", "8d39f0d94ba0d774b2282187656fb039a2d82893ec1fd6be7d7121aae759a57d"),
     ("Linux", "armv6l"): ("linux_armv6.tar.gz", "5c2a4ee657a27614e10352bed2b8f1018ef9b05fc6c037cf737776bbe1255766"),
     ("Darwin", "arm64"): ("darwin_arm64.tar.gz", "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"),
     ("Darwin", "x86_64"): ("darwin_x64.tar.gz", "dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709"),

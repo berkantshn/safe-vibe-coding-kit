@@ -45,6 +45,14 @@ class PaketSecimi(unittest.TestCase):
             ("darwin_arm64.tar.gz", "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"),
         )
 
+    def test_linux_armv8l_uses_armv7(self):
+        # 64 bit ARM çekirdek üzerinde 32 bit sistem (bazı Raspberry Pi kurulumları)
+        self.assertEqual(secret_scan.paket_sec("Linux", "armv8l"), secret_scan.paket_sec("Linux", "armv7l"))
+
+    def test_annotations_are_not_evaluated(self):
+        # Python 3.8'de list[str] gibi ifadeler çalışırken hata verir; ertelenmiş olmalılar
+        self.assertIsInstance(secret_scan.tara.__annotations__["return"], str)
+
     def test_unknown_platform_raises(self):
         with self.assertRaises(RuntimeError):
             secret_scan.paket_sec("Linux", "riscv64")

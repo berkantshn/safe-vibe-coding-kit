@@ -69,7 +69,7 @@ What the installer does:
 
 - Your existing `CLAUDE.md` and commands are **backed up** to `~/.claude/kit-backups/<date-time>/` before anything is replaced.
 - It is safe to run again: anything already in place is left alone. `python install.py --check` only reports.
-- It remembers your answer about TypeScript/PHP. To change it later, run `python install.py --lsp yes` (or `--lsp no`).
+- It remembers your answer about TypeScript/PHP. To add them later, run `python install.py --lsp yes`. `--lsp no` only stops installing them; to remove ones already installed, run `claude plugin uninstall typescript-lsp@claude-plugins-official` (or `php-lsp@claude-plugins-official`).
 - It never changes your git identity; it tells you if it is missing.
 
 ## Plugins
@@ -162,7 +162,7 @@ Yükleyici ne yapar:
 
 - Mevcut `CLAUDE.md` ve komutların, bir şey değiştirilmeden önce `~/.claude/kit-backups/<tarih-saat>/` klasörüne **yedeklenir**.
 - Tekrar çalıştırmak güvenlidir: yerinde olan şeylere dokunmaz. `python install.py --check` sadece rapor verir.
-- TypeScript/PHP sorusuna verdiğin cevabı hatırlar. Sonradan değiştirmek için `python install.py --lsp yes` (veya `--lsp no`) çalıştır.
+- TypeScript/PHP sorusuna verdiğin cevabı hatırlar. Sonradan eklemek için `python install.py --lsp yes` çalıştır. `--lsp no` sadece kurulmalarını durdurur; kurulu olanları kaldırmak için `claude plugin uninstall typescript-lsp@claude-plugins-official` (veya `php-lsp@claude-plugins-official`) çalıştır.
 - Git kimliğini asla değiştirmez; eksikse söyler.
 
 ### Plugin'ler
