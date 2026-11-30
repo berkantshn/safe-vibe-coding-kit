@@ -4,6 +4,9 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) formatını ta
 
 ## [Unreleased]
 
+### Düzeltilenler
+- İngilizce `/resume` ve `/ship` komutları Claude Code'un kendi yerleşik komutlarıyla çakışıyordu; adları `/continue` ve `/upload` oldu. Yükleyici eski kopyaları yedekleyip kaldırıyor, kullanıcının kendi yazdığı aynı adlı dosyalara dokunmuyor.
+
 ## [1.1.1] - 2026-11-14
 
 ### Düzeltilenler
