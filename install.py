@@ -23,6 +23,7 @@ Exit code: 0 = everything in place, 1 = something is missing or failed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -41,6 +42,17 @@ KIT_DIR = Path(__file__).resolve().parent
 CLAUDE_DIR = Path.home() / ".claude"
 SCRIPTS_DIR = CLAUDE_DIR / "scripts"
 SETTINGS_FILE = SCRIPTS_DIR / "kit_settings.json"
+# Kit'in kurallarının referans kopyası: kullanıcının CLAUDE.md'siyle karşılaştırmak için
+KIT_CLAUDE_COPY = CLAUDE_DIR / "kit" / "CLAUDE.md"
+
+# Kit'in daha önce yayınlanmış CLAUDE.md sürümlerinin parmak izleri (en ve tr).
+# Kullanıcının dosyası bunlardan biriyse hiç değiştirilmemiştir, sorusuz güncellenir.
+PREVIOUS_KIT_HASHES = frozenset({
+    "43bba1d802e48e271bc78d67a3182a0c31311799d9f3cc4fe7a07852d15228ac",
+    "318a5b2ee097294df420ac10834b2a3de1be6442a75767822ebad37709da422b",
+    "63cab9e9acff7b9454d6d8b3375c055c00cb101cf4d1c874aebe78ce44dcfa0e",
+    "c945356d02e4ec09625d426d5744df0984451394e0ddeb1a866536fcd73a1c2f",
+})
 # Kit klasöründen çalışınca setup/plugins.json, kurulu kopyadan çalışınca kit_plugins.json
 PLUGINS_FILE = next(
     (p for p in (KIT_DIR / "setup" / "plugins.json", KIT_DIR / "kit_plugins.json") if p.exists()),
@@ -127,6 +139,29 @@ TEXT = {
         "tr": "npm'de daha yeni sürümler var (kendiliğinden yükseltilmedi):",
     },
     "major": {"en": "MAJOR VERSION CHANGE, check compatibility", "tr": "ANA SÜRÜM DEĞİŞİYOR, uyumluluğu kontrol et"},
+    "claude_md_own": {
+        "en": "You already have your own CLAUDE.md (your rules for Claude). What should happen to it?\n"
+              "  [1] Install the kit's rules (yours is backed up)\n"
+              "  [2] Keep yours and review the differences with Claude in /setup (recommended)\n"
+              "Choice [1/2] (Enter = 2): ",
+        "tr": "Zaten kendi CLAUDE.md dosyan (Claude için kuralların) var. Ne yapılsın?\n"
+              "  [1] Kit'in kurallarını kur (seninki yedeklenir)\n"
+              "  [2] Seninkini koru, farkları /kurulum'da Claude ile birlikte inceleyelim (önerilen)\n"
+              "Seçim [1/2] (Enter = 2): ",
+    },
+    "claude_md_merged": {"en": "your merged version", "tr": "birleştirdiğin sürüm"},
+    "pending": {
+        "en": "To do: your CLAUDE.md has your own rules. Run /setup in Claude Code; Claude will compare it with the kit's rules and ask you about each difference.",
+        "tr": "Yapılacak: CLAUDE.md'de kendi kuralların var. Claude Code'da /kurulum çalıştır; Claude kit'in kurallarıyla karşılaştırıp her fark için sana soracak.",
+    },
+    "marked": {
+        "en": "Recorded: your CLAUDE.md is merged with this kit version. You will not be asked again until the kit's rules change.",
+        "tr": "Kaydedildi: CLAUDE.md bu kit sürümüyle birleştirildi. Kit'in kuralları değişmedikçe bir daha sorulmayacak.",
+    },
+    "no_kit_copy": {
+        "en": "~/.claude/kit/CLAUDE.md not found. Run install.py from the kit folder first.",
+        "tr": "~/.claude/kit/CLAUDE.md bulunamadı. Önce install.py'yi kit klasöründen çalıştır.",
+    },
     "problems": {"en": "Some steps are missing or failed:", "tr": "Eksik veya başarısız adımlar var:"},
     "all_ok": {"en": "Everything is in place.", "tr": "Her şey yerinde."},
     "restart": {
@@ -152,6 +187,7 @@ TAG = {
     "differs": {"en": "DIFFERENT", "tr": "FARKLI"},
     "synced": {"en": "SYNCED", "tr": "EŞİTLENDİ"},
     "removed": {"en": "REMOVED", "tr": "KALDIRILDI"},
+    "review": {"en": "NEEDS REVIEW", "tr": "İNCELENMELİ"},
     "newer": {"en": "NEWER VERSION", "tr": "YENİ SÜRÜM VAR"},
     "skipped": {"en": "SKIPPED", "tr": "ATLANDI"},
     "warning": {"en": "WARNING", "tr": "UYARI"},
@@ -246,11 +282,61 @@ def is_kit_file(data: bytes) -> bool:
     return KIT_MARKER in data
 
 
+def normalized_hash(data: bytes) -> str:
+    """Satır sonu farkını (Windows CRLF / LF) yok sayan SHA-256 parmak izi."""
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def claude_md_action(target: bytes | None, kit: bytes, settings: dict) -> str:
+    """Kullanıcının CLAUDE.md'si için ne yapılacağına karar verir.
+
+    install: dosya yok | same: kit'inkiyle aynı | update: kit'in değiştirilmemiş eski sürümü |
+    merged: kullanıcı bu kit sürümüyle zaten birleştirdi | review: kullanıcının kendi dosyası
+    """
+    if target is None:
+        return "install"
+    current = normalized_hash(target)
+    if current == normalized_hash(kit):
+        return "same"
+    if current in PREVIOUS_KIT_HASHES or current == settings.get("claude_md_installed"):
+        return "update"
+    if settings.get("claude_md_merged_kit") == normalized_hash(kit):
+        return "merged"
+    return "review"
+
+
+def claude_md_choice(flag: str | None, interactive: bool, ask) -> str:
+    """Kullanıcının kendi CLAUDE.md'si varken 'replace' mi 'review' mı yapılacağını seçer.
+
+    Soru sorulamıyorsa (Claude çalıştırıyorsa) kullanıcının dosyasına asla dokunulmaz.
+    """
+    if flag:
+        return flag
+    if not interactive:
+        return "review"
+    return "replace" if ask().strip() == "1" else "review"
+
+
 def load_settings() -> dict:
     try:
         return json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {}
+
+
+def save_settings(updates: dict) -> None:
+    """Ayar dosyasına yazar; dosyadaki diğer kayıtları korur."""
+    settings = load_settings()
+    settings.update(updates)
+    SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    SETTINGS_FILE.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+
+
+def ask_text(question: str) -> str:
+    try:
+        return input(question)
+    except EOFError:
+        return ""
 
 
 def ask_yes_no(question: str) -> bool:
@@ -279,14 +365,32 @@ def main() -> int:
     if not python_ok(sys.version_info):
         print("Python 3.9 or newer is required / Python 3.9 veya daha yenisi gerekli: https://www.python.org/downloads/")
         return 1
-    parser =argparse.ArgumentParser(description="Safe Vibe Coding Kit installer. Made By FALCREB.")
+    parser = argparse.ArgumentParser(description="Safe Vibe Coding Kit installer. Made By FALCREB.")
     parser.add_argument("--lang", choices=["en", "tr"], help="language of the rules and commands")
     parser.add_argument("--lsp", choices=["yes", "no"], help="install TypeScript/PHP language servers")
     parser.add_argument("--check", action="store_true", help="report only, change nothing")
+    parser.add_argument(
+        "--claude-md", choices=["replace", "review"],
+        help="when you have your own CLAUDE.md: replace it (backed up) or keep it for review in /setup",
+    )
+    parser.add_argument(
+        "--mark-merged", action="store_true",
+        help="record that your CLAUDE.md is merged with the kit's rules (used by /setup)",
+    )
     args = parser.parse_args()
+    saved = load_settings()
+
+    # Birleştirme bittikten sonra /kurulum bunu çalıştırır: sadece kayıt düşer, başka bir şey yapmaz
+    if args.mark_merged:
+        lang = args.lang or saved.get("lang", "en")
+        if not KIT_CLAUDE_COPY.exists():
+            print(TEXT["no_kit_copy"][lang])
+            return 1
+        save_settings({"claude_md_merged_kit": normalized_hash(KIT_CLAUDE_COPY.read_bytes())})
+        print(TEXT["marked"][lang])
+        return 0
 
     show_banner()
-    saved = load_settings()
     lang = choose_language(args.lang, saved)
 
     def t(key: str) -> str:
@@ -310,6 +414,9 @@ def main() -> int:
     problems: list[str] = []
     changes: list[str] = []
     newer: list[str] = []
+    pending: list[str] = []
+    backup_dir = CLAUDE_DIR / "kit-backups" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    backups: list[Path] = []
 
     def report(tag: str, message: str) -> None:
         if tag in CHANGE_TAGS:
@@ -318,6 +425,29 @@ def main() -> int:
 
     def section(key: str) -> None:
         print(f"\n== {t(key)}")
+
+    def back_up(path: Path) -> None:
+        """Üzerine yazmadan veya silmeden önce dosyanın yedeğini alır."""
+        target = backup_dir / path.relative_to(CLAUDE_DIR)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, target)
+        backups.append(target)
+
+    def put_file(src: Path, dst: Path) -> bool:
+        """src'yi dst'ye kopyalar (varsa önce yedekler) ve sonucu raporlar."""
+        name = dst.relative_to(CLAUDE_DIR).as_posix()
+        try:
+            existed = dst.exists()
+            if existed:
+                back_up(dst)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+            report("updated" if existed else "copied", name)
+            return True
+        except OSError as exc:
+            report("error", f"{name}: {exc}")
+            problems.append(name)
+            return False
 
     # 1) Gerekli programlar
     section("sec_prereq")
@@ -338,10 +468,10 @@ def main() -> int:
             report("missing", f"{program} -> {where}")
             problems.append(f"{program}")
 
-    # 2) Dosyalar (sadece kit klasöründen çalışınca)
+    # 2) Dosyalar (sadece kit klasöründen çalışınca). CLAUDE.md aşağıda ayrıca ele alınır.
     if FULL_INSTALL:
         section("sec_files")
-        pairs = [(KIT_DIR / lang / "CLAUDE.md", CLAUDE_DIR / "CLAUDE.md")]
+        pairs = [(KIT_DIR / lang / "CLAUDE.md", KIT_CLAUDE_COPY)]
         pairs += [(f, CLAUDE_DIR / "commands" / f.name) for f in sorted((KIT_DIR / lang / "commands").glob("*.md"))]
         pairs += [
             (KIT_DIR / "scripts" / "secret_scan.py", SCRIPTS_DIR / "secret_scan.py"),
@@ -349,8 +479,6 @@ def main() -> int:
         ]
         if PLUGINS_FILE:
             pairs.append((PLUGINS_FILE, SCRIPTS_DIR / "kit_plugins.json"))
-        backup_dir = CLAUDE_DIR / "kit-backups" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        backed_up = False
         for src, dst in pairs:
             name = dst.relative_to(CLAUDE_DIR).as_posix()
             if dst.exists() and dst.read_bytes() == src.read_bytes():
@@ -359,20 +487,7 @@ def main() -> int:
                 report("differs" if dst.exists() else "missing", name)
                 problems.append(name)
             else:
-                try:
-                    existed = dst.exists()
-                    if existed:
-                        # Üzerine yazmadan önce mevcut dosyanın yedeğini al
-                        target = backup_dir / dst.relative_to(CLAUDE_DIR)
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(dst, target)
-                        backed_up = True
-                    dst.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(src, dst)
-                    report("updated" if existed else "copied", name)
-                except OSError as exc:
-                    report("error", f"{name}: {exc}")
-                    problems.append(name)
+                put_file(src, dst)
         # Eski adlı komutlar: sadece kit'in imzasını taşıyanlar yedeklenip kaldırılır
         for old_name in OLD_COMMANDS:
             old = CLAUDE_DIR / "commands" / old_name
@@ -384,29 +499,53 @@ def main() -> int:
                 problems.append(name)
                 continue
             try:
-                target = backup_dir / old.relative_to(CLAUDE_DIR)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(old, target)
-                backed_up = True
+                back_up(old)
                 old.unlink()
                 report("removed", name)
             except OSError as exc:
                 report("error", f"{name}: {exc}")
                 problems.append(name)
-        if backed_up:
-            print(f"  {t('backup_at')}: {backup_dir}")
+
+    # 2b) CLAUDE.md: kullanıcının kendi kuralları varsa üzerine yazılmaz, Claude ile birleştirilir
+    claude_src = KIT_DIR / lang / "CLAUDE.md" if FULL_INSTALL else KIT_CLAUDE_COPY
+    if claude_src.exists():
+        if not FULL_INSTALL:
+            section("sec_files")
+        claude_dst = CLAUDE_DIR / "CLAUDE.md"
+        kit_rules = claude_src.read_bytes()
+        action = claude_md_action(claude_dst.read_bytes() if claude_dst.exists() else None, kit_rules, saved)
+        if action == "review" and not args.check:
+            choice = claude_md_choice(args.claude_md, sys.stdin.isatty(), lambda: ask_text(t("claude_md_own")))
+            if choice == "replace":
+                action = "update"
+        if action == "same":
+            report("ok", "CLAUDE.md")
+            if not args.check:
+                save_settings({"claude_md_installed": normalized_hash(kit_rules)})
+        elif action == "merged":
+            report("ok", f"CLAUDE.md ({t('claude_md_merged')})")
+        elif action == "review":
+            report("review", "CLAUDE.md")
+            pending.append(t("pending"))
+        elif args.check:
+            report("missing" if action == "install" else "differs", "CLAUDE.md")
+            problems.append("CLAUDE.md")
+        elif put_file(claude_src, claude_dst):
+            save_settings({"claude_md_installed": normalized_hash(kit_rules)})
+
+    if backups:
+        print(f"  {t('backup_at')}: {backup_dir}")
 
     if not args.check:
-        SCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
-        SETTINGS_FILE.write_text(json.dumps({"lang": lang, "lsp": want_lsp}, indent=2), encoding="utf-8")
+        save_settings({"lang": lang, "lsp": want_lsp})
 
     if not PLUGINS_FILE:
         report("error", t("no_plugins_file"))
         problems.append("plugins.json")
-        return finish(t, problems, changes, newer)
+        return finish(t, problems, changes, newer, pending)
     if "claude" in missing_programs:
         print("\n" + t("no_claude"))
-        return finish(t, problems, changes, newer)
+        return finish(t, problems, changes, newer, pending)
 
     config = json.loads(PLUGINS_FILE.read_text(encoding="utf-8"))
 
@@ -510,10 +649,10 @@ def main() -> int:
         report("missing", t("git_missing"))
         problems.append("git identity")
 
-    return finish(t, problems, changes, newer)
+    return finish(t, problems, changes, newer, pending)
 
 
-def finish(t, problems: list[str], changes: list[str], newer: list[str]) -> int:
+def finish(t, problems: list[str], changes: list[str], newer: list[str], pending: list[str]) -> int:
     print(f"\n== {t('sec_summary')}")
     if newer:
         print(f"  {t('newer_info')}")
@@ -523,13 +662,16 @@ def finish(t, problems: list[str], changes: list[str], newer: list[str]) -> int:
         print(f"  {t('problems')}")
         for p in problems:
             print(f"    - {p}")
-    else:
+    elif not pending:
         print(f"  {t('all_ok')}")
+    # Kullanıcının yapması gereken işler (örn. CLAUDE.md farklarını incelemek)
+    for line in pending:
+        print(f"  {line}")
     if changes:
         print(f"  {t('restart')}")
     print(f"  {t('next')}")
     print("\n  Made By FALCREB · falcreb.com")
-    return 1 if problems else 0
+    return 1 if problems or pending else 0
 
 
 if __name__ == "__main__":

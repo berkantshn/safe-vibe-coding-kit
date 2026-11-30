@@ -63,11 +63,12 @@ You need [Claude Code](https://code.claude.com/docs/en/quickstart) (open it once
 
 Or let Claude do it: open Claude Code in the extracted folder and say *"Install this kit by following its README"*.
 
-**For Claude:** ask the user which language (`en`/`tr`) and whether they write TypeScript/JavaScript or PHP, run `python install.py --check --lang <en|tr>` to show the current state, then `python install.py --lang <en|tr> --lsp <yes|no>`. Show the MADE BY FALCREB banner from `en/commands/setup.md` in a code block at the start of your reply. Do not install missing programs yourself and never invent git identity values; tell the user what is missing.
+**For Claude:** ask the user which language (`en`/`tr`) and whether they write TypeScript/JavaScript or PHP, run `python install.py --check --lang <en|tr>` to show the current state, then `python install.py --lang <en|tr> --lsp <yes|no> --claude-md review`. If `CLAUDE.md` is reported as NEEDS REVIEW, the user has their own rules: follow step 5 of `<en|tr>/commands/setup.md` (`kurulum.md` in Turkish) to compare and merge them with the user; never pass `--claude-md replace` unless the user asks for it. Show the MADE BY FALCREB banner from `en/commands/setup.md` in a code block at the start of your reply. Do not install missing programs yourself and never invent git identity values; tell the user what is missing.
 
 What the installer does:
 
-- Your existing `CLAUDE.md` and commands are **backed up** to `~/.claude/kit-backups/<date-time>/` before anything is replaced.
+- **Your own `CLAUDE.md` is never overwritten silently.** If you already have one, the installer asks: install the kit's rules (yours is backed up) or keep yours and review the differences with Claude. In the review, Claude explains each conflict in a sentence, recommends a choice (usually the kit's rule) and writes the merged file only after you approve. Your own extra rules are kept.
+- Commands and scripts it replaces are **backed up** to `~/.claude/kit-backups/<date-time>/` first.
 - It is safe to run again: anything already in place is left alone. `python install.py --check` only reports.
 - It remembers your answer about TypeScript/PHP. To add them later, run `python install.py --lsp yes`. `--lsp no` only stops installing them; to remove ones already installed, run `claude plugin uninstall typescript-lsp@claude-plugins-official` (or `php-lsp@claude-plugins-official`).
 - It never changes your git identity; it tells you if it is missing.
@@ -104,7 +105,7 @@ Good to know before installing:
 
 Before v1.2.0 these were `/resume` and `/ship`. They were renamed because Claude Code now has built-in commands with those names; the installer removes the old copies.
 
-**Updating the kit:** download the new zip and run `python install.py` again. Files you changed are backed up first.
+**Updating the kit:** download the new zip and run `python install.py` again. Files you changed are backed up first. If you merged your `CLAUDE.md` earlier, you are asked again only when the kit's rules have changed.
 
 New repositories are created **private** by default.
 
@@ -160,7 +161,8 @@ Ya da Claude'a yaptır: çıkarttığın klasörde Claude Code'u aç ve *"Bu kit
 
 Yükleyici ne yapar:
 
-- Mevcut `CLAUDE.md` ve komutların, bir şey değiştirilmeden önce `~/.claude/kit-backups/<tarih-saat>/` klasörüne **yedeklenir**.
+- **Kendi `CLAUDE.md` dosyanın üzerine sessizce yazılmaz.** Zaten bir tane varsa yükleyici sorar: kit'in kurallarını kur (seninki yedeklenir) ya da seninkini koru ve farkları Claude ile incele. İncelemede Claude her çakışmayı bir cümleyle açıklar, bir öneri sunar (genelde kit'in kuralı) ve birleştirilmiş dosyayı ancak sen onaylayınca yazar. Sana özel ek kuralların korunur.
+- Değiştirilen komut ve script'ler önce `~/.claude/kit-backups/<tarih-saat>/` klasörüne **yedeklenir**.
 - Tekrar çalıştırmak güvenlidir: yerinde olan şeylere dokunmaz. `python install.py --check` sadece rapor verir.
 - TypeScript/PHP sorusuna verdiğin cevabı hatırlar. Sonradan eklemek için `python install.py --lsp yes` çalıştır. `--lsp no` sadece kurulmalarını durdurur; kurulu olanları kaldırmak için `claude plugin uninstall typescript-lsp@claude-plugins-official` (veya `php-lsp@claude-plugins-official`) çalıştır.
 - Git kimliğini asla değiştirmez; eksikse söyler.
@@ -195,7 +197,7 @@ Kurmadan önce bilmen gerekenler:
 /kurulum         # plugin'leri yeniden eşitle (örn. yeni kit sürümünden sonra)
 ```
 
-**Kit'i güncellemek için:** yeni zip'i indirip `python install.py`'yi tekrar çalıştır. Değiştirdiğin dosyalar önce yedeklenir.
+**Kit'i güncellemek için:** yeni zip'i indirip `python install.py`'yi tekrar çalıştır. Değiştirdiğin dosyalar önce yedeklenir. `CLAUDE.md`'ni daha önce birleştirdiysen, sadece kit'in kuralları değiştiğinde tekrar sorulur.
 
 Yeni repolar varsayılan olarak **private** açılır. Bunlar bir yapay zekâ asistanına verilen talimatlardır, garanti değildir; özellikle bir şeyi yayınlamadan önce yapılanları kontrol et.
 
