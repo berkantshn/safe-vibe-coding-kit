@@ -4,6 +4,8 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) formatını ta
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
 ### Eklenenler
 - Kullanıcının kendi `CLAUDE.md` dosyası artık sessizce değiştirilmiyor: yükleyici sorar, `/kurulum` (`/setup`) adımında Claude iki dosyayı karşılaştırır, her çakışmayı açıklayıp öneri sunar ve onay alınca birleştirir. Kit'in değiştirilmemiş eski sürümleri sorusuz güncellenir.
 
