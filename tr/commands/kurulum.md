@@ -40,6 +40,14 @@ Safe Vibe Coding Kit plugin'lerini bu bilgisayara kur veya eşitle.
    - `~/.claude/CLAUDE.md` (benimki) ve `~/.claude/kit/CLAUDE.md` (kit'inki)
      dosyalarını oku. Kelimelere veya başlıklara göre değil, anlamına göre
      karşılaştır.
+   - `~/.claude/kit/merged-base.md` varsa daha önce birleştirme yapmışım
+     demektir; o dosya o birleştirmedeki kit kurallarını tutar. Benim
+     dosyamda onunla eşleşen bir kural benden değil eski kit'ten gelir:
+     yeni kit'in ifadesiyle güncelle (yeni kit kaldırdıysa çıkar) ve kit
+     değişiklikleri altında listele. O konudaki kit kuralı değişmediyse
+     önceki seçimlerimi koru. Bu dosya yoksa, sadece kit'in kendi
+     güncellemesi olan farkları (komut adı değişikliği, eklenen notlar)
+     çakışma değil kit değişikliği say.
    - Her farkı üç gruptan birine koy:
      - **Sadece kit'te olanlar:** yeni kurallar. Kısaca listele; eklenecekler.
      - **Sadece bende olanlar:** kendi kurallarım (örn. bir yedekleme
@@ -48,10 +56,11 @@ Safe Vibe Coding Kit plugin'lerini bu bilgisayara kur veya eşitle.
      - **Çakışanlar:** aynı konuda farklı talimat. Numaralandır. Her biri
        için iki kuralı birer satırda göster, farkın pratikte ne anlama
        geldiğini tek sade cümleyle açıkla ve önerini söyle. Varsayılan
-       olarak kit'in kuralını öner; güvenlik, git güvenliği ve onay
-       kurallarında her zaman kit'inkini öner. Benimkini yalnızca hiçbir
-       korumayı zayıflatmayan kişisel bir tercihse (dil, paket yöneticisi,
-       adlandırma) öner ve nedenini söyle.
+       olarak kit'in kuralını öner. Güvenlik, git güvenliği ve onay
+       kurallarında ikisinden daha sıkı olanı öner (genelde kit'inkidir);
+       benim daha sıkı bir kuralımın yerine daha gevşeğini asla önerme.
+       Hiçbir korumayı zayıflatmayan kişisel bir tercihse (dil, paket
+       yöneticisi, adlandırma) benimkini öner ve nedenini söyle.
    - Tüm çakışmaları tek seferde sor: "hepsi tamam" diyebilir ya da
      istisnaları söyleyebilirim ("3'te benimki kalsın").
    - Son halin değişiklik özetini (eklenen / korunan / değişen) göster ve

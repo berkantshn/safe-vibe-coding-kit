@@ -5,11 +5,15 @@ Usage (from the extracted kit folder):
   python install.py                      # asks for language and optional parts
   python install.py --lang tr --lsp no   # no questions (used by Claude)
   python install.py --check              # report only, change nothing
+  python install.py --claude-md review   # keep your own CLAUDE.md for review in /setup
+  python install.py --mark-merged        # record a finished CLAUDE.md merge (used by /setup)
 
 What it does:
-  1. Copies the rules (CLAUDE.md), the slash commands and the scripts into
-     ~/.claude. Existing files that differ are backed up first to
-     ~/.claude/kit-backups/<date-time>/.
+  1. Copies the slash commands and the scripts into ~/.claude, and the kit's
+     rules to ~/.claude/kit/CLAUDE.md. Existing files that differ are backed
+     up first to ~/.claude/kit-backups/<date-time>/. ~/.claude/CLAUDE.md is
+     installed only if it is missing or an unmodified kit version; a user's
+     own CLAUDE.md is kept and merged with Claude's help in /setup.
   2. Adds the plugin catalogs and installs the plugins in setup/plugins.json.
   3. Optionally installs language servers (TypeScript/PHP code intelligence).
   4. Reports what was already there, what was installed and what failed.
@@ -18,7 +22,7 @@ It is safe to run again: anything already in place is left alone. A copy is
 kept at ~/.claude/scripts/install.py, so /setup (or /kurulum) can re-sync the
 plugins later without the kit folder.
 
-Exit code: 0 = everything in place, 1 = something is missing or failed.
+Exit code: 0 = everything in place, 1 = something is missing, failed or needs review.
 """
 from __future__ import annotations
 
@@ -44,6 +48,9 @@ SCRIPTS_DIR = CLAUDE_DIR / "scripts"
 SETTINGS_FILE = SCRIPTS_DIR / "kit_settings.json"
 # Kit'in kurallarının referans kopyası: kullanıcının CLAUDE.md'siyle karşılaştırmak için
 KIT_CLAUDE_COPY = CLAUDE_DIR / "kit" / "CLAUDE.md"
+# Son birleştirmede kullanılan kit kuralları: sonraki birleştirmede hangi kuralın eski
+# kit'ten, hangisinin kullanıcıdan geldiğini ayırt etmek için
+KIT_MERGE_BASE = CLAUDE_DIR / "kit" / "merged-base.md"
 
 # Kit'in daha önce yayınlanmış CLAUDE.md sürümlerinin parmak izleri (en ve tr).
 # Kullanıcının dosyası bunlardan biriyse hiç değiştirilmemiştir, sorusuz güncellenir.
@@ -317,6 +324,17 @@ def claude_md_choice(flag: str | None, interactive: bool, ask) -> str:
     return "replace" if ask().strip() == "1" else "review"
 
 
+def record_merge() -> bool:
+    """Birleştirmeyi kaydeder: kit kurallarının parmak izi + sonraki birleştirme için taban kopya."""
+    if not KIT_CLAUDE_COPY.exists():
+        return False
+    kit_rules = KIT_CLAUDE_COPY.read_bytes()
+    KIT_MERGE_BASE.parent.mkdir(parents=True, exist_ok=True)
+    KIT_MERGE_BASE.write_bytes(kit_rules)
+    save_settings({"claude_md_merged_kit": normalized_hash(kit_rules)})
+    return True
+
+
 def load_settings() -> dict:
     try:
         return json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
@@ -383,10 +401,9 @@ def main() -> int:
     # Birleştirme bittikten sonra /kurulum bunu çalıştırır: sadece kayıt düşer, başka bir şey yapmaz
     if args.mark_merged:
         lang = args.lang or saved.get("lang", "en")
-        if not KIT_CLAUDE_COPY.exists():
+        if not record_merge():
             print(TEXT["no_kit_copy"][lang])
             return 1
-        save_settings({"claude_md_merged_kit": normalized_hash(KIT_CLAUDE_COPY.read_bytes())})
         print(TEXT["marked"][lang])
         return 0
 

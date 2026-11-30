@@ -81,6 +81,30 @@ class ClaudeMdSecimi(unittest.TestCase):
         self.assertEqual(install.claude_md_choice(None, True, lambda: ""), "review")
 
 
+class BirlestirmeKaydi(unittest.TestCase):
+    def _paths(self, d):
+        kit = Path(d) / "kit" / "CLAUDE.md"
+        return kit, Path(d) / "kit" / "merged-base.md", Path(d) / "scripts" / "kit_settings.json"
+
+    def test_record_merge_keeps_base_and_hash(self):
+        with tempfile.TemporaryDirectory() as d:
+            kit, base, settings = self._paths(d)
+            kit.parent.mkdir()
+            kit.write_bytes(KIT)
+            with mock.patch.multiple(install, KIT_CLAUDE_COPY=kit, KIT_MERGE_BASE=base, SETTINGS_FILE=settings):
+                self.assertTrue(install.record_merge())
+            self.assertEqual(base.read_bytes(), KIT)
+            self.assertEqual(json.loads(settings.read_text(encoding="utf-8"))["claude_md_merged_kit"],
+                             install.normalized_hash(KIT))
+
+    def test_record_merge_without_kit_copy_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            kit, base, settings = self._paths(d)
+            with mock.patch.multiple(install, KIT_CLAUDE_COPY=kit, KIT_MERGE_BASE=base, SETTINGS_FILE=settings):
+                self.assertFalse(install.record_merge())
+            self.assertFalse(base.exists())
+
+
 class Ayarlar(unittest.TestCase):
     def test_save_settings_keeps_other_keys(self):
         with tempfile.TemporaryDirectory() as d:
