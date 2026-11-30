@@ -23,13 +23,26 @@ from pathlib import Path
 
 SURUM = "8.30.1"
 # Değerler gitleaks'in resmi gitleaks_8.30.1_checksums.txt dosyasından alınmıştır.
+# Anahtar: (platform.system(), platform.machine() küçük harfle)
 PAKETLER = {
     ("Windows", "amd64"): ("windows_x64.zip", "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e"),
+    ("Windows", "arm64"): ("windows_arm64.zip", "b95f5e4f5c425cedca7ee203d9afd29597e692c4924a12ed42f970537c72cc0f"),
     ("Linux", "x86_64"): ("linux_x64.tar.gz", "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"),
+    ("Linux", "aarch64"): ("linux_arm64.tar.gz", "e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080"),
+    ("Linux", "armv7l"): ("linux_armv7.tar.gz", "8d39f0d94ba0d774b2282187656fb039a2d82893ec1fd6be7d7121aae759a57d"),
+    ("Linux", "armv6l"): ("linux_armv6.tar.gz", "5c2a4ee657a27614e10352bed2b8f1018ef9b05fc6c037cf737776bbe1255766"),
     ("Darwin", "arm64"): ("darwin_arm64.tar.gz", "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"),
     ("Darwin", "x86_64"): ("darwin_x64.tar.gz", "dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709"),
 }
 ARAC_KLASORU = Path.home() / ".claude" / "tools" / f"gitleaks-{SURUM}"
+
+
+def paket_sec(sistem: str, makine: str) -> tuple:
+    """Bu bilgisayara uygun (paket eki, checksum) çiftini döndürür; yoksa hata verir."""
+    anahtar = (sistem, makine.lower())
+    if anahtar not in PAKETLER:
+        raise RuntimeError(f"No gitleaks package defined for this platform: {anahtar}")
+    return PAKETLER[anahtar]
 
 
 def araci_hazirla() -> Path:
@@ -37,10 +50,7 @@ def araci_hazirla() -> Path:
     exe = ARAC_KLASORU / ("gitleaks.exe" if platform.system() == "Windows" else "gitleaks")
     if exe.exists():
         return exe
-    anahtar = (platform.system(), platform.machine().lower())
-    if anahtar not in PAKETLER:
-        raise RuntimeError(f"No gitleaks package defined for this platform: {anahtar}")
-    ek, beklenen = PAKETLER[anahtar]
+    ek, beklenen = paket_sec(platform.system(), platform.machine())
     url = f"https://github.com/gitleaks/gitleaks/releases/download/v{SURUM}/gitleaks_{SURUM}_{ek}"
     with urllib.request.urlopen(url, timeout=120) as yanit:
         veri = yanit.read()

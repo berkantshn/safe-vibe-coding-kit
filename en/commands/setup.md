@@ -21,7 +21,7 @@ Set up or re-sync the Safe Vibe Coding Kit plugins on this computer.
 ```
 
 2. If `~/.claude/scripts/kit_settings.json` does not exist or has no `lsp` value, ask me whether I write TypeScript/JavaScript or PHP (that decides whether language servers are installed). Otherwise keep the saved choice.
-3. See the current state first, without changing anything:
+3. See the current state first, without changing anything (use `python3` instead of `python` on macOS/Linux):
    `python ~/.claude/scripts/install.py --check --lang en`
 4. If something is missing, list it briefly and run the setup:
    `python ~/.claude/scripts/install.py --lang en --lsp <yes|no>`

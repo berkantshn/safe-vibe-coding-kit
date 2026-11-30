@@ -236,6 +236,11 @@ def editor_claude() -> Path | None:
     return max(candidates)[1] if candidates else None
 
 
+def python_ok(version: tuple) -> bool:
+    """Yükleyici Python 3.9 ve sonrasında çalışır."""
+    return tuple(version[:2]) >= (3, 9)
+
+
 def is_kit_file(data: bytes) -> bool:
     """Dosya kit'in imzasını taşıyorsa True (kullanıcının kendi dosyası değildir)."""
     return KIT_MARKER in data
@@ -270,7 +275,11 @@ def choose_language(arg: str | None, saved: dict) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Safe Vibe Coding Kit installer. Made By FALCREB.")
+    # Eski Python'da yarı yolda anlaşılmaz bir hatayla durmak yerine en baştan söyle
+    if not python_ok(sys.version_info):
+        print("Python 3.9 or newer is required / Python 3.9 veya daha yenisi gerekli: https://www.python.org/downloads/")
+        return 1
+    parser =argparse.ArgumentParser(description="Safe Vibe Coding Kit installer. Made By FALCREB.")
     parser.add_argument("--lang", choices=["en", "tr"], help="language of the rules and commands")
     parser.add_argument("--lsp", choices=["yes", "no"], help="install TypeScript/PHP language servers")
     parser.add_argument("--check", action="store_true", help="report only, change nothing")

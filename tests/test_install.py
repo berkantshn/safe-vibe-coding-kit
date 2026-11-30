@@ -16,5 +16,13 @@ class KitDosyasiTespiti(unittest.TestCase):
         self.assertFalse(install.is_kit_file(b"# my resume command\n"))
 
 
+class PythonSurumu(unittest.TestCase):
+    def test_python_38_is_rejected(self):
+        self.assertFalse(install.python_ok((3, 8, 18)))
+
+    def test_python_39_is_accepted(self):
+        self.assertTrue(install.python_ok((3, 9, 0)))
+
+
 if __name__ == "__main__":
     unittest.main()

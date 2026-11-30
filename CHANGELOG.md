@@ -6,6 +6,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) formatını ta
 
 ### Düzeltilenler
 - İngilizce `/resume` ve `/ship` komutları Claude Code'un kendi yerleşik komutlarıyla çakışıyordu; adları `/continue` ve `/upload` oldu. Yükleyici eski kopyaları yedekleyip kaldırıyor, kullanıcının kendi yazdığı aynı adlı dosyalara dokunmuyor.
+- Secret taraması ARM işlemcili bilgisayarlarda (Windows ARM, Linux ARM, Raspberry Pi) çalışmadığı için commit'leri kilitliyordu; artık bu bilgisayarlar için de doğrulanmış gitleaks paketi indiriliyor. Yükleyici Python 3.9'dan eski sürümlerde anlaşılır bir mesajla duruyor.
 
 ## [1.1.1] - 2026-11-14
 
