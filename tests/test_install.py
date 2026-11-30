@@ -105,6 +105,27 @@ class BirlestirmeKaydi(unittest.TestCase):
             self.assertFalse(base.exists())
 
 
+class YayinlanmisSurumler(unittest.TestCase):
+    def test_every_released_claude_md_is_known(self):
+        # Her yayınlanmış sürümün (git tag) CLAUDE.md'si "değiştirilmemiş kit dosyası" olarak
+        # tanınmalı; yoksa o sürümü hiç değiştirmemiş kullanıcıya gereksiz yere soru sorulur.
+        # Yeni bir sürüm etiketlendikten sonra bu test hata verirse, mesajdaki parmak izini
+        # install.py'deki PREVIOUS_KIT_HASHES listesine ekle.
+        tags = subprocess.run(["git", "-C", str(REPO), "tag", "-l", "v*"], capture_output=True, text=True)
+        if tags.returncode or not tags.stdout.split():
+            self.skipTest("git tags not available")
+        missing = []
+        for tag in tags.stdout.split():
+            for lang in ("en", "tr"):
+                old = subprocess.run(["git", "-C", str(REPO), "show", f"{tag}:{lang}/CLAUDE.md"], capture_output=True)
+                if old.returncode:
+                    continue
+                digest = install.normalized_hash(old.stdout)
+                if digest not in install.PREVIOUS_KIT_HASHES:
+                    missing.append(f"{tag} {lang}/CLAUDE.md: {digest}")
+        self.assertEqual(missing, [], "add these to PREVIOUS_KIT_HASHES in install.py")
+
+
 class Ayarlar(unittest.TestCase):
     def test_save_settings_keeps_other_keys(self):
         with tempfile.TemporaryDirectory() as d:
