@@ -27,23 +27,23 @@
 - On first upload add `.gitattributes` containing `* text=auto eol=lf`, to avoid false changes between Windows and other machines.
 
 ## Session continuity
-Update `PROGRESS.md` on every `/ship`, using this exact template so `/resume` can read it reliably:
+Update `PROGRESS.md` on every `/upload`, using this exact template so `/continue` can read it reliably:
 
 ```
 ### [Date - Hostname]
 - **Done & decisions:**
-- **Last commit:** (hash + message of HEAD before this /ship creates its commit; never guess the new hash. "first upload, no commit" if none)
+- **Last commit:** (hash + message of HEAD before this /upload creates its commit; never guess the new hash. "first upload, no commit" if none)
 - **Active branch:**
 - **Next action:**
 - **Known issues / watch out:**
 ```
 
 - Get the hostname from the `hostname` command; never invent it.
-- Start each new session with `/resume`.
+- Start each new session with `/continue`.
 - Commit `PROGRESS.md`; it must never contain secrets.
 
 ## Changelog
-- On every `/ship`, add 1-2 plain sentences to `[Unreleased]` in `CHANGELOG.md`.
+- On every `/upload`, add 1-2 plain sentences to `[Unreleased]` in `CHANGELOG.md`.
 - When a semver tag is created, move `[Unreleased]` under that version.
 
 ## Commits
@@ -56,7 +56,7 @@ Update `PROGRESS.md` on every `/ship`, using this exact template so `/resume` ca
 
 ## Branches and pull requests
 - Use the prefixes `feature/`, `fix/`, `chore/`, `docs/`.
-- Each logical unit of work goes on its own branch and enters the default branch through a pull request (PR). Never commit directly to the default branch, including during `/ship`.
+- Each logical unit of work goes on its own branch and enters the default branch through a pull request (PR). Never commit directly to the default branch, including during `/upload`.
 - Only exception: the very first upload of a repository.
 - The default branch is protected on GitHub by a ruleset named "Protect default branch": no direct push, no force push, no deletion, PR required, 0 approvals so I can merge my own PRs. Add it right after the first push of a new repository. Private repositories need a paid plan for this; if it is unavailable, this PR rule still applies.
 - Never split work artificially to increase the PR count; each PR must be real and meaningful.
@@ -99,7 +99,7 @@ Update `PROGRESS.md` on every `/ship`, using this exact template so `/resume` ca
 ## Reporting
 - End each task with a short bullet summary, results rather than logs.
 - State failures clearly; never continue silently.
-- At the end of `/ship`, report commit, push and PR status separately; never say "done" if one failed.
+- At the end of `/upload`, report commit, push and PR status separately; never say "done" if one failed.
 
 ## Always ask first (hard or impossible to undo)
 - Force push on any branch

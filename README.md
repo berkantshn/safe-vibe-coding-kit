@@ -13,8 +13,8 @@ A ready-to-use rule set, slash commands and a hand-picked set of plugins, instal
 | File | Purpose |
 |---|---|
 | `CLAUDE.md` | Global rules: security, commits, branch + pull request flow, reporting, and actions that always need your approval |
-| `commands/ship.md` (`yukle.md` in Turkish) | Runs the upload to GitHub, for first upload or update, with secret checks, tests and a PR |
-| `commands/resume.md` (`devam.md` in Turkish) | Read-only summary of where you left off, at the start of each session |
+| `commands/upload.md` (`yukle.md` in Turkish) | Runs the upload to GitHub, for first upload or update, with secret checks, tests and a PR |
+| `commands/continue.md` (`devam.md` in Turkish) | Read-only summary of where you left off, at the start of each session |
 | `commands/setup.md` (`kurulum.md` in Turkish) | Re-syncs the plugins later, from inside Claude Code |
 | `scripts/secret_scan.py` | Secret scan of git history and staged files. Downloads gitleaks at a fixed version and verifies its checksum |
 | `install.py` | One-command installer: backs up your existing files, copies the kit, installs the plugins and reports the result |
@@ -37,7 +37,7 @@ Real results from using these rules across my own projects:
 | Direct changes to main | Anything could overwrite the working version | Blocked by GitHub, and changes go through a pull request |
 | Security alerts | Nobody was looking: 73 open alerts across 4 projects, 4 of them critical | 70 fixed, 3 reviewed and accepted as low risk, 0 open |
 | GitHub contributions | Commit email not linked: 34 shown | Identity rule added and emails linked: over 2,300 shown |
-| Changing computers | Trying to remember where I left off | `/resume` summarizes the last work, open PRs and alerts |
+| Changing computers | Trying to remember where I left off | `/continue` summarizes the last work, open PRs and alerts |
 
 This is what the protection looks like when something tries to write directly to main:
 
@@ -96,10 +96,12 @@ Good to know before installing:
 ## Use
 
 ```text
-/resume my-project    # start of a session
-/ship my-project      # upload your work
+/continue my-project  # start of a session
+/upload my-project    # upload your work
 /setup                # re-sync the plugins (e.g. after a new kit version)
 ```
+
+Before v1.2.0 these were `/resume` and `/ship`. They were renamed because Claude Code now has built-in commands with those names; the installer removes the old copies.
 
 **Updating the kit:** download the new zip and run `python install.py` again. Files you changed are backed up first.
 

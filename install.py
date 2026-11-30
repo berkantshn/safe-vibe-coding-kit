@@ -72,6 +72,13 @@ PREREQUISITES = {
     "npm": "Node.js",
 }
 
+# Kit'in dosyalarında bulunan imza: kullanıcının kendi dosyalarını kit'inkilerden ayırır
+KIT_MARKER = b"Made By FALCREB"
+
+# Eski sürümlerdeki İngilizce komutlar; Claude Code'un yerleşik /resume ve /ship
+# komutlarıyla çakıştıkları için adları değişti, eski kopyalar kaldırılır
+OLD_COMMANDS = ["resume.md", "ship.md"]
+
 # Claude Code sadece editör eklentisi olarak kuruluysa terminalde `claude` komutu
 # olmaz; eklenti kendi claude programını bu editörlerin eklenti klasöründe taşır
 EDITOR_DIRS = [".vscode", ".vscode-insiders", ".cursor"]
@@ -144,12 +151,13 @@ TAG = {
     "updated": {"en": "UPDATED", "tr": "GÜNCELLENDİ"},
     "differs": {"en": "DIFFERENT", "tr": "FARKLI"},
     "synced": {"en": "SYNCED", "tr": "EŞİTLENDİ"},
+    "removed": {"en": "REMOVED", "tr": "KALDIRILDI"},
     "newer": {"en": "NEWER VERSION", "tr": "YENİ SÜRÜM VAR"},
     "skipped": {"en": "SKIPPED", "tr": "ATLANDI"},
     "warning": {"en": "WARNING", "tr": "UYARI"},
     "error": {"en": "ERROR", "tr": "HATA"},
 }
-CHANGE_TAGS = {"added", "installed", "enabled", "copied", "updated", "synced"}
+CHANGE_TAGS = {"added", "installed", "enabled", "copied", "updated", "synced", "removed"}
 
 
 def show_banner() -> None:
@@ -226,6 +234,11 @@ def editor_claude() -> Path | None:
             if version and path.exists():
                 candidates.append((version, path))
     return max(candidates)[1] if candidates else None
+
+
+def is_kit_file(data: bytes) -> bool:
+    """Dosya kit'in imzasını taşıyorsa True (kullanıcının kendi dosyası değildir)."""
+    return KIT_MARKER in data
 
 
 def load_settings() -> dict:
@@ -351,6 +364,26 @@ def main() -> int:
                 except OSError as exc:
                     report("error", f"{name}: {exc}")
                     problems.append(name)
+        # Eski adlı komutlar: sadece kit'in imzasını taşıyanlar yedeklenip kaldırılır
+        for old_name in OLD_COMMANDS:
+            old = CLAUDE_DIR / "commands" / old_name
+            if not old.exists() or not is_kit_file(old.read_bytes()):
+                continue
+            name = old.relative_to(CLAUDE_DIR).as_posix()
+            if args.check:
+                report("differs", name)
+                problems.append(name)
+                continue
+            try:
+                target = backup_dir / old.relative_to(CLAUDE_DIR)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(old, target)
+                backed_up = True
+                old.unlink()
+                report("removed", name)
+            except OSError as exc:
+                report("error", f"{name}: {exc}")
+                problems.append(name)
         if backed_up:
             print(f"  {t('backup_at')}: {backup_dir}")
 
