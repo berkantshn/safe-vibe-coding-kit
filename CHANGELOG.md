@@ -4,6 +4,9 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) formatını ta
 
 ## [Unreleased]
 
+### Değişenler
+- Yükleyici, hiç değiştirilmemiş v1.2.0 `CLAUDE.md` dosyalarını da tanıyor; sonraki sürümde bu kullanıcılara gereksiz "farkları inceleyelim" sorusu çıkmayacak. Yeni bir sürüm yayınlanıp bu liste güncellenmezse testler uyarıyor.
+
 ## [1.2.0] - 2026-11-30
 
 ### Eklenenler

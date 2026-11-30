@@ -54,11 +54,14 @@ KIT_MERGE_BASE = CLAUDE_DIR / "kit" / "merged-base.md"
 
 # Kit'in daha önce yayınlanmış CLAUDE.md sürümlerinin parmak izleri (en ve tr).
 # Kullanıcının dosyası bunlardan biriyse hiç değiştirilmemiştir, sorusuz güncellenir.
+# Yeni bir sürüm etiketlenince tests/test_install.py eksik olanı söyler; buraya ekle.
 PREVIOUS_KIT_HASHES = frozenset({
-    "43bba1d802e48e271bc78d67a3182a0c31311799d9f3cc4fe7a07852d15228ac",
-    "318a5b2ee097294df420ac10834b2a3de1be6442a75767822ebad37709da422b",
-    "63cab9e9acff7b9454d6d8b3375c055c00cb101cf4d1c874aebe78ce44dcfa0e",
-    "c945356d02e4ec09625d426d5744df0984451394e0ddeb1a866536fcd73a1c2f",
+    "43bba1d802e48e271bc78d67a3182a0c31311799d9f3cc4fe7a07852d15228ac",  # en, v1.0.0 öncesi
+    "318a5b2ee097294df420ac10834b2a3de1be6442a75767822ebad37709da422b",  # en, v1.0.0 - v1.1.1
+    "63cab9e9acff7b9454d6d8b3375c055c00cb101cf4d1c874aebe78ce44dcfa0e",  # tr, v1.0.0 öncesi
+    "c945356d02e4ec09625d426d5744df0984451394e0ddeb1a866536fcd73a1c2f",  # tr, v1.0.0 - v1.1.1
+    "ce786c0f5aaba835f50945ff3499a5413c32be465d75e5136b29ccc60441841f",  # en, v1.2.0
+    "b17ad3fc4c61f25751d867c0b2190955772aeca4ff5354d5dddf0eed6981e10e",  # tr, v1.2.0
 })
 # Kit klasöründen çalışınca setup/plugins.json, kurulu kopyadan çalışınca kit_plugins.json
 PLUGINS_FILE = next(
