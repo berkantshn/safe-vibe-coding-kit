@@ -103,7 +103,7 @@ belirt ve devam et — ikisini birbirine karıştırma.
 (İlk yüklemede henüz main olmadığı için bu commit doğrudan main'e atılır;
 PR akışı bir sonraki /yukle'den itibaren geçerlidir.)
 - Commit'ten hemen önce, dosyalar staged iken secret taramasını çalıştır:
-  `python ~/.claude/scripts/secret_scan.py .`
+  `python ~/.claude/scripts/secret_scan.py .` (macOS/Linux'ta `python3`)
   Çıkış 0 ise devam et. Çıkış 1 (bulgu) veya 2 (tarama yapılamadı) ise commit
   atma, dur ve incele; değeri ekrana yazma
 - Staged değişikliklerin diff'ini analiz ederek conventional commits
@@ -197,7 +197,7 @@ Aynı kural: test başarısızsa dur; test yoksa bilgi ver ve devam et.
   - Çalışma dizinindeki değişiklikler birbirinden bağımsız birden fazla
     konu içeriyorsa, nasıl ayrılacağını bana kısaca sor
 - Commit'ten hemen önce, dosyalar staged iken secret taramasını çalıştır:
-  `python ~/.claude/scripts/secret_scan.py .`
+  `python ~/.claude/scripts/secret_scan.py .` (macOS/Linux'ta `python3`)
   Çıkış 0 ise devam et. Çıkış 1 (bulgu) veya 2 (tarama yapılamadı) ise commit
   atma, dur ve incele; değeri ekrana yazma
 - Staged değişikliklerin diff'ini analiz ederek uygun commit mesajını

@@ -49,7 +49,7 @@ remote: - Changes must be made through a pull request.
 
 ## Install
 
-You need [Claude Code](https://code.claude.com/docs/en/quickstart) (open it once and sign in; the VS Code extension alone is enough, the installer finds it), [Git](https://git-scm.com/), [Python 3](https://www.python.org/), [Node.js LTS](https://nodejs.org/) and the [GitHub CLI](https://cli.github.com/) (`gh auth login`).
+You need [Claude Code](https://code.claude.com/docs/en/quickstart) (open it once and sign in; the VS Code extension alone is enough, the installer finds it), [Git](https://git-scm.com/), [Python 3.9+](https://www.python.org/), [Node.js LTS](https://nodejs.org/) and the [GitHub CLI](https://cli.github.com/) (`gh auth login`).
 
 1. [Download the zip](https://github.com/berkantshn/safe-vibe-coding-kit/releases/latest/download/safe-vibe-coding-kit.zip) and extract it.
 2. Open a terminal in that folder and run:
@@ -69,6 +69,7 @@ What the installer does:
 
 - Your existing `CLAUDE.md` and commands are **backed up** to `~/.claude/kit-backups/<date-time>/` before anything is replaced.
 - It is safe to run again: anything already in place is left alone. `python install.py --check` only reports.
+- It remembers your answer about TypeScript/PHP. To add them later, run `python install.py --lsp yes`. `--lsp no` only stops installing them; to remove ones already installed, run `claude plugin uninstall typescript-lsp@claude-plugins-official` (or `php-lsp@claude-plugins-official`).
 - It never changes your git identity; it tells you if it is missing.
 
 ## Plugins
@@ -143,7 +144,7 @@ Bu kuralları kendi projelerimde kullanmanın gerçek sonuçları:
 
 ### Kurulum
 
-Gerekenler: [Claude Code](https://code.claude.com/docs/en/quickstart) (bir kez açıp giriş yap; sadece VS Code eklentisi de yeterli, yükleyici onu bulur), [Git](https://git-scm.com/), [Python 3](https://www.python.org/), [Node.js LTS](https://nodejs.org/) ve [GitHub CLI](https://cli.github.com/) (`gh auth login`).
+Gerekenler: [Claude Code](https://code.claude.com/docs/en/quickstart) (bir kez açıp giriş yap; sadece VS Code eklentisi de yeterli, yükleyici onu bulur), [Git](https://git-scm.com/), [Python 3.9+](https://www.python.org/), [Node.js LTS](https://nodejs.org/) ve [GitHub CLI](https://cli.github.com/) (`gh auth login`).
 
 1. [Zip'i indir](https://github.com/berkantshn/safe-vibe-coding-kit/releases/latest/download/safe-vibe-coding-kit.zip) ve çıkart.
 2. O klasörde bir terminal aç ve çalıştır:
@@ -161,6 +162,7 @@ Yükleyici ne yapar:
 
 - Mevcut `CLAUDE.md` ve komutların, bir şey değiştirilmeden önce `~/.claude/kit-backups/<tarih-saat>/` klasörüne **yedeklenir**.
 - Tekrar çalıştırmak güvenlidir: yerinde olan şeylere dokunmaz. `python install.py --check` sadece rapor verir.
+- TypeScript/PHP sorusuna verdiğin cevabı hatırlar. Sonradan eklemek için `python install.py --lsp yes` çalıştır. `--lsp no` sadece kurulmalarını durdurur; kurulu olanları kaldırmak için `claude plugin uninstall typescript-lsp@claude-plugins-official` (veya `php-lsp@claude-plugins-official`) çalıştır.
 - Git kimliğini asla değiştirmez; eksikse söyler.
 
 ### Plugin'ler

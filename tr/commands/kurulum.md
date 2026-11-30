@@ -24,7 +24,7 @@ Safe Vibe Coding Kit plugin'lerini bu bilgisayara kur veya eşitle.
    yoksa, TypeScript/JavaScript veya PHP ile kod yazıp yazmadığımı sor (dil
    sunucularının kurulup kurulmayacağını bu belirler). Varsa kayıtlı seçimi
    kullan.
-3. Önce hiçbir şeyi değiştirmeden durumu gör:
+3. Önce hiçbir şeyi değiştirmeden durumu gör (macOS/Linux'ta `python` yerine `python3`):
    `python ~/.claude/scripts/install.py --check --lang tr`
 4. Eksik varsa kısaca listele ve kurulumu çalıştır:
    `python ~/.claude/scripts/install.py --lang tr --lsp <yes|no>`
