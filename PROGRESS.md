@@ -1,5 +1,21 @@
 # İlerleme Notları
 
+### [2026-12-16 15:36 - DESKTOP-RONHK6V]
+- **Yapılanlar & Kararlar:**
+  - v1.2.1 hazırlandı (branch `fix/installer-deferred-issues`, PR ile main'e). Ertelenen üç küçük konu kapatıldı.
+  - Eski Python düzeltmesi: Python bir dosyayı çalıştırmadan önce tamamını okuduğu için sürüm kontrolü aynı dosyada kalınca 3.6 ve öncesinde hiç çalışamıyordu. Karar: yükleyici ikiye ayrıldı. `install.py` Python 2.7'nin de okuyabileceği sade bir kapı dosyası (sadece sürüm kontrolü), asıl kod `kit_installer.py`. Neden: kullanıcının yazdığı komut (`python install.py`) ve `/kurulum` içindeki yollar değişmesin. Docker'da Python 2.7, 3.6, 3.8 ve 3.9 ile denendi.
+  - `--check` modunda eski `/resume` ve `/ship` komutları artık "KALDIRILACAK" olarak görünüyor ("FARKLI" yanıltıcıydı).
+  - Yükleyicinin `main()` akışı için 15 uçtan uca test eklendi (`tests/test_install_flow.py`): sahte bir `~/.claude` klasöründe çalışır, claude/npm/git taklit edilir, gerçek kuruluma dokunmaz. Toplam test 44.
+  - Konuşmada netleşen bilgi: kit kararları ve notları sadece `/yukle` çalışınca PROGRESS.md'ye yazar; Claude'un kendisi hafıza tutmaz, `/devam` bu notları okuyarak kaldığın yeri çıkarır. Kararların gerekçesini zorunlu kılan bir şablon değişikliği istenmedi.
+- **Son Commit:** f6fc9cd test: add end-to-end tests for the installer flow
+- **Aktif Branch:** main
+- **Sıradaki İlk İş (Next Action):** Belirli bir iş planlanmadı. GitHub Releases'ta v1.2.1 zip'inin `kit_installer.py` içerdiğini kontrol etmek iyi olur.
+- **Bilinen Sorunlar / Dikkat Edilmesi Gerekenler:**
+  - Yeni bir sürüm etiketlendikten sonra `test_every_released_claude_md_is_known` başarısız olursa, mesajdaki parmak izlerini `kit_installer.py` (artık `install.py` değil) içindeki `PREVIOUS_KIT_HASHES` listesine ekle. v1.2.1'de CLAUDE.md değişmedi, liste güncel.
+  - `install.py` bilerek eski yazımla tutuluyor: içine f-string, tip ipucu vb. ekleme; `test_launcher_uses_only_old_syntax` bunu kontrol ediyor.
+  - Hâlâ ertelenen küçük konular: birleştirmeden sonra CLAUDE.md tamamen başka bir dosyayla değiştirilirse fark edilmiyor; BOM/son satır farkı "incelenmeli" çıkarıyor; git programı olmayan bir ortamda 2 eski test atlanmak yerine hata veriyor.
+  - Bu repo public: PROGRESS.md'ye secret veya kişisel bilgi yazma.
+
 ### [2026-11-30 10:22 - DESKTOP-RONHK6V]
 - **Yapılanlar & Kararlar:**
   - Proje denetlendi: hassas bilgi yok (dosyalar, tüm git geçmişi, demo GIF, commit kimlikleri temiz), Dependabot uyarısı yok.

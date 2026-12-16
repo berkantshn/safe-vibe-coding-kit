@@ -17,7 +17,7 @@ A ready-to-use rule set, slash commands and a hand-picked set of plugins, instal
 | `commands/continue.md` (`devam.md` in Turkish) | Read-only summary of where you left off, at the start of each session |
 | `commands/setup.md` (`kurulum.md` in Turkish) | Re-syncs the plugins later, from inside Claude Code |
 | `scripts/secret_scan.py` | Secret scan of git history and staged files. Downloads gitleaks at a fixed version and verifies its checksum |
-| `install.py` | One-command installer: backs up your existing files, copies the kit, installs the plugins and reports the result |
+| `install.py`, `kit_installer.py` | One-command installer: backs up your existing files, copies the kit, installs the plugins and reports the result. `install.py` only checks the Python version first, so even a very old Python gets a clear message |
 | `setup/plugins.json` | The list of plugins and tools the installer sets up |
 
 Why it helps:
@@ -129,7 +129,7 @@ Yazılımcı olmadan [Claude Code](https://claude.com/claude-code) ile gerçek p
 | `tr/commands/devam.md` | `/devam`: kaldığın yeri salt-okunur olarak özetler |
 | `tr/commands/kurulum.md` | `/kurulum`: plugin'leri daha sonra Claude Code içinden yeniden eşitler |
 | `scripts/secret_scan.py` | Git geçmişi ve commit'e girecek dosyalarda secret taraması: gitleaks'i sabit sürümle indirir, checksum ile doğrular |
-| `install.py` | Tek komutluk yükleyici: mevcut dosyalarını yedekler, kit'i kopyalar, plugin'leri kurar ve sonucu raporlar |
+| `install.py`, `kit_installer.py` | Tek komutluk yükleyici: mevcut dosyalarını yedekler, kit'i kopyalar, plugin'leri kurar ve sonucu raporlar. `install.py` önce sadece Python sürümünü kontrol eder, böylece çok eski bir Python'da bile anlaşılır bir mesaj çıkar |
 | `setup/plugins.json` | Yükleyicinin kurduğu plugin ve araçların listesi |
 
 ### Önce ve sonra
