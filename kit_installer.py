@@ -199,6 +199,7 @@ TAG = {
     "differs": {"en": "DIFFERENT", "tr": "FARKLI"},
     "synced": {"en": "SYNCED", "tr": "EŞİTLENDİ"},
     "removed": {"en": "REMOVED", "tr": "KALDIRILDI"},
+    "to_remove": {"en": "WILL BE REMOVED", "tr": "KALDIRILACAK"},
     "review": {"en": "NEEDS REVIEW", "tr": "İNCELENMELİ"},
     "newer": {"en": "NEWER VERSION", "tr": "YENİ SÜRÜM VAR"},
     "skipped": {"en": "SKIPPED", "tr": "ATLANDI"},
@@ -511,7 +512,8 @@ def main() -> int:
                 continue
             name = old.relative_to(CLAUDE_DIR).as_posix()
             if args.check:
-                report("differs", name)
+                # Kontrol modu gerçek kurulumda ne olacağını söyler: bu dosya silinecek
+                report("to_remove", name)
                 problems.append(name)
                 continue
             try:
