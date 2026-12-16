@@ -4,8 +4,15 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) formatını ta
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-16
+
+### Düzeltilenler
+- Python 3.6 ve daha eski sürümlerde (Python 2.7 dahil) yükleyici anlaşılmaz bir "SyntaxError" ile duruyordu; artık "Python 3.9 veya daha yenisi gerekli" mesajı çıkıyor. Bunun için yükleyici ikiye ayrıldı: `install.py` sadece sürümü kontrol ediyor, asıl kod `kit_installer.py` içinde. Kullanım değişmedi, yine `python install.py`.
+- `python install.py --check` eski `/resume` ve `/ship` komutlarını "FARKLI" diye gösteriyordu; artık gerçekte olacağı gibi "KALDIRILACAK" yazıyor.
+
 ### Değişenler
-- Yükleyici, hiç değiştirilmemiş v1.2.0 `CLAUDE.md` dosyalarını da tanıyor; sonraki sürümde bu kullanıcılara gereksiz "farkları inceleyelim" sorusu çıkmayacak. Yeni bir sürüm yayınlanıp bu liste güncellenmezse testler uyarıyor.
+- Yükleyici, hiç değiştirilmemiş v1.2.0 `CLAUDE.md` dosyalarını da tanıyor; bu kullanıcılara gereksiz "farkları inceleyelim" sorusu çıkmıyor. Yeni bir sürüm yayınlanıp bu liste güncellenmezse testler uyarıyor.
+- Yükleyicinin baştan sona akışı için otomatik testler eklendi (ilk kurulum, tekrar çalıştırma, kullanıcının kendi dosyalarının korunması, kontrol modu, eski Python).
 - Geliştirme sürecini bilgisayarlar arasında takip etmek için `PROGRESS.md` ilerleme notu eklendi (indirilen zip'e girmez).
 
 ## [1.2.0] - 2026-11-30
