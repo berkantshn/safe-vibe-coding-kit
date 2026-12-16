@@ -1,4 +1,4 @@
-"""install.py için birim testleri. Çalıştırma: python -m unittest discover -s tests -v"""
+"""Yükleyicinin (install.py + kit_installer.py) parçaları için birim testleri. Çalıştırma: python -m unittest discover -s tests -v"""
 import json
 import subprocess
 import sys
@@ -9,7 +9,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import install  # noqa: E402
+import install as launcher  # noqa: E402
+import kit_installer as install  # noqa: E402
 
 
 class KitDosyasiTespiti(unittest.TestCase):
@@ -22,10 +23,10 @@ class KitDosyasiTespiti(unittest.TestCase):
 
 class PythonSurumu(unittest.TestCase):
     def test_python_38_is_rejected(self):
-        self.assertFalse(install.python_ok((3, 8, 18)))
+        self.assertFalse(launcher.python_ok((3, 8, 18)))
 
     def test_python_39_is_accepted(self):
-        self.assertTrue(install.python_ok((3, 9, 0)))
+        self.assertTrue(launcher.python_ok((3, 9, 0)))
 
 
 REPO = Path(__file__).resolve().parent.parent
@@ -110,7 +111,7 @@ class YayinlanmisSurumler(unittest.TestCase):
         # Her yayınlanmış sürümün (git tag) CLAUDE.md'si "değiştirilmemiş kit dosyası" olarak
         # tanınmalı; yoksa o sürümü hiç değiştirmemiş kullanıcıya gereksiz yere soru sorulur.
         # Yeni bir sürüm etiketlendikten sonra bu test hata verirse, mesajdaki parmak izini
-        # install.py'deki PREVIOUS_KIT_HASHES listesine ekle.
+        # kit_installer.py'deki PREVIOUS_KIT_HASHES listesine ekle.
         tags = subprocess.run(["git", "-C", str(REPO), "tag", "-l", "v*"], capture_output=True, text=True)
         if tags.returncode or not tags.stdout.split():
             self.skipTest("git tags not available")
@@ -123,7 +124,7 @@ class YayinlanmisSurumler(unittest.TestCase):
                 digest = install.normalized_hash(old.stdout)
                 if digest not in install.PREVIOUS_KIT_HASHES:
                     missing.append(f"{tag} {lang}/CLAUDE.md: {digest}")
-        self.assertEqual(missing, [], "add these to PREVIOUS_KIT_HASHES in install.py")
+        self.assertEqual(missing, [], "add these to PREVIOUS_KIT_HASHES in kit_installer.py")
 
 
 class Ayarlar(unittest.TestCase):
