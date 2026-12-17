@@ -4,6 +4,9 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) formatını ta
 
 ## [Unreleased]
 
+### Değişenler
+- README'ye kitin hafif sürümü olan safe-vibe eklentisine bağlantı eklendi.
+
 ## [1.3.0] - 2026-12-17
 
 ### Eklenenler
