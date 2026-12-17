@@ -201,9 +201,48 @@ class HookKurulumu(unittest.TestCase):
 
     def test_python_bulunamazsa_commit_durur(self):
         secret_scan.hook_kur(self.repo, self.betik)
-        # PATH'te yalnızca git'in klasörü kalır: hook python'u bulamamalı ve durdurmalı
-        env = dict(os.environ, PATH=str(Path(shutil.which("git")).parent))
-        self.assertNotEqual(self.commit_dene(env=env), 0)
+        # PATH'te git ve sh kalır ama python kalmaz: hook çalışmalı, python'u bulamamalı ve durdurmalı.
+        # Windows'ta sh, Git'in usr/bin klasöründedir (orada python yoktur). macOS/Linux'ta git'in
+        # klasöründe (/usr/bin) python3 de olduğu için yalnızca git'e bağlantı içeren geçici bir
+        # klasör kullanılır; git hook'u /bin/sh ile çalıştırır.
+        git_yolu = Path(shutil.which("git"))
+        if os.name == "nt":
+            # git.exe cmd\ veya mingw64\bin altında olabilir; Git kök klasörü üst klasörlerde aranır.
+            kok = next(p for p in git_yolu.parents if (p / "usr" / "bin" / "sh.exe").exists())
+            klasor = os.pathsep.join([str(git_yolu.parent), str(kok / "usr" / "bin")])
+        else:
+            bin_klasoru = self.kok / "bin"
+            bin_klasoru.mkdir()
+            (bin_klasoru / "git").symlink_to(git_yolu)
+            klasor = str(bin_klasoru)
+        dosya = self.repo / "p.txt"
+        dosya.write_text("x\n")
+        git(self.repo, "add", dosya.name)
+        sonuc = git(self.repo, "commit", "-q", "-m", "x", env=dict(os.environ, PATH=klasor))
+        self.assertNotEqual(sonuc.returncode, 0)
+        self.assertIn("Python 3.9+ not found", sonuc.stderr)
+
+
+class BulguRaporu(unittest.TestCase):
+    GECMIS = {"RuleID": "github-pat", "File": "a.py", "StartLine": 1,
+              "Commit": "abcdef1234567890", "Fingerprint": "abcdef1234567890:a.py:github-pat:1"}
+    STAGED = {"RuleID": "github-pat", "File": "b.py", "StartLine": 2,
+              "Commit": "", "Fingerprint": "b.py:github-pat:2"}
+
+    def test_gecmisteki_bulgu_icin_cikis_yolunu_soyler(self):
+        rapor = secret_scan.bulgu_raporu([self.GECMIS])
+        self.assertIn("abcdef12", rapor)
+        self.assertIn(".gitleaksignore", rapor)
+        self.assertIn("rotate", rapor)
+
+    def test_yalnizca_staged_bulguda_gecmis_notu_yok(self):
+        rapor = secret_scan.bulgu_raporu([self.STAGED])
+        self.assertIn("(staged)", rapor)
+        self.assertNotIn(".gitleaksignore", rapor)
+
+    def test_rapor_degeri_icermez(self):
+        bulgu = dict(self.STAGED, Secret="ghp_GERCEKOLMAYANDEGER", Match="token = ghp_GERCEKOLMAYANDEGER")
+        self.assertNotIn("GERCEKOLMAYAN", secret_scan.bulgu_raporu([bulgu]))
 
 
 if __name__ == "__main__":

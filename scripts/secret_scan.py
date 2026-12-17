@@ -220,11 +220,25 @@ def main(argv: list[str] | None = None) -> int:
     if not bulgular:
         print("Clean: no secrets found.")
         return 0
-    print(f"{len(bulgular)} possible secret(s) found (values hidden):")
+    print(bulgu_raporu(bulgular))
+    return 1
+
+
+def bulgu_raporu(bulgular: list[dict]) -> str:
+    """Maskelenmiş bulgu listesi; secret değerinin kendisi asla yazılmaz."""
+    satirlar = [f"{len(bulgular)} possible secret(s) found (values hidden):"]
     for b in bulgular:
         konum = b.get("Commit", "")[:8] or "staged"
-        print(f"  {b['RuleID']}  {b['File']}:{b['StartLine']}  ({konum})  id: {b.get('Fingerprint', '')}")
-    return 1
+        satirlar.append(f"  {b['RuleID']}  {b['File']}:{b['StartLine']}  ({konum})  id: {b.get('Fingerprint', '')}")
+    # Geçmişteki bir bulgu, düzeltilene kadar her commit'i durdurur; kullanıcıya çıkış yolunu söyle.
+    if any(b.get("Commit") for b in bulgular):
+        satirlar.append(
+            "Findings with a commit hash are already in git history. Stopping this commit does not remove "
+            "them, and every commit stays blocked until they are handled: rotate the key first, then either "
+            "clean the history (ask before any force push) or, if it is a false positive, add its id to the "
+            "project's .gitleaksignore file."
+        )
+    return "\n".join(satirlar)
 
 
 if __name__ == "__main__":
