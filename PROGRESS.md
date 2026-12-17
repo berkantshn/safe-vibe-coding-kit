@@ -1,5 +1,21 @@
 # İlerleme Notları
 
+### [2026-12-17 - DESKTOP-RONHK6V]
+- **Yapılanlar & Kararlar:**
+  - Sebep: acvnace/awesome-vibe-coding-resources #465 reddedildi. Bakımcının haklı bulduğumuz bir tespiti vardı: README "tarama her commit öncesi çalışır" diyordu ama bunu zorlayan bir mekanizma yoktu, sadece Claude'a talimattı.
+  - Karar: tarama git pre-commit hook'una bağlandı (branch `feature/secret-scan-git-hook`). Değerlendirilen diğer yollar: Claude Code PreToolUse hook'u (sadece Claude'un commit'lerini yakalar, komut metninden tahmin eder) ve genel `core.hooksPath` (projelerin kendi hook'larını sessizce kapatır). İkisi de elendi.
+  - `secret_scan.py`'ye `--install-hook` ve `--check-hook` eklendi. Hook betiğin mutlak yolunu tırnaklı tutuyor, Windows Store'un sahte python'unu sürüm kontrolüyle eliyor, Python yoksa commit'i durduruyor. Başka bir hook'un veya `core.hooksPath`'in üzerine yazmıyor.
+  - Bağımsız inceleme iki sorun buldu ve düzeltildi. Birincisi: hook'lar bilgisayara ve klona özel olduğu için `/upload` artık her commit'ten hemen önce `--install-hook` çalıştırıyor (tekrar çalıştırmak güvenli); kurulamazsa tarama elle yapılıyor. İkincisi: geçmişteki bir bulgu artık ne yapılacağını söylüyor. Testler 44'ten 64'e çıktı; gerçek gitleaks ile Windows'ta uçtan uca denendi.
+  - Tasarım ve plan notları GithubProfileAch reposunda (`docs/superpowers/`). Aynı değişiklik kişisel kurulumda (claude-config) de yapıldı.
+- **Son Commit:** d696697 fix: check the scan hook right before every commit
+- **Aktif Branch:** main
+- **Sıradaki İlk İş (Next Action):** v1.3.0 etiketi kullanıcı onayına bağlı. Etiketlenecekse önce `kit_installer.py` içindeki `PREVIOUS_KIT_HASHES` listesine v1.3.0 `CLAUDE.md` parmak izlerini ekle (en + tr değişti), yoksa `test_every_released_claude_md_is_known` başarısız olur. Sonraki büyük iş: acvnace'e yeniden başvurmak için bu kitten türetilecek, genel CLAUDE.md'ye dokunmayan yeni repo (ad henüz belli değil).
+- **Bilinen Sorunlar / Dikkat Edilmesi Gerekenler:**
+  - Hook `.git/hooks` içinde durur, GitHub'a gitmez. Bu yüzden `/upload` her commit'ten önce kontrol ediyor; elle atılan ilk commit'te hook henüz yoksa sadece CLAUDE.md kuralı korur.
+  - Ertelenen küçük konular: `--no-verify` yasağı kısa yazımı `-n`'yi ve `-c core.hooksPath=` hilesini adıyla anmıyor; hook Windows'taki `py -3` başlatıcısını denemiyor (Python PATH'te değilse anlaşılır mesajla durur); `hook_komutu` hook yolunu iki kez hesaplıyor.
+  - "Python bulunamazsa" testi macOS/Linux için düzeltildi ama orada çalıştırılarak doğrulanmadı (CI yok).
+  - Bu repo public: PROGRESS.md'ye secret veya kişisel bilgi yazma.
+
 ### [2026-12-16 15:36 - DESKTOP-RONHK6V]
 - **Yapılanlar & Kararlar:**
   - v1.2.1 hazırlandı (branch `fix/installer-deferred-issues`, PR ile main'e). Ertelenen üç küçük konu kapatıldı.

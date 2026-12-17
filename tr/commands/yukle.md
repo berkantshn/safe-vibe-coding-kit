@@ -102,10 +102,20 @@ belirt ve devam et — ikisini birbirine karıştırma.
 11. İLK COMMIT VE GITHUB
 (İlk yüklemede henüz main olmadığı için bu commit doğrudan main'e atılır;
 PR akışı bir sonraki /yukle'den itibaren geçerlidir.)
-- Commit'ten hemen önce, dosyalar staged iken secret taramasını çalıştır:
-  `python ~/.claude/scripts/secret_scan.py .` (macOS/Linux'ta `python3`)
-  Çıkış 0 ise devam et. Çıkış 1 (bulgu) veya 2 (tarama yapılamadı) ise commit
-  atma, dur ve incele; değeri ekrana yazma
+- Commit'ten hemen önce secret taraması hook'unu doğrula:
+  `python ~/.claude/scripts/secret_scan.py --install-hook .` (macOS/Linux'ta `python3`). Hook'lar bilgisayara ve
+  klona özeldir, GitHub'a gitmez; bu yüzden her seferinde kontrol edilir
+  (tekrar çalıştırmak güvenlidir, kuruluysa dokunmaz).
+  - Çıkış 0: tarama commit sırasında hook ile kendiliğinden çalışır, ayrıca
+    çalıştırma.
+  - Çıkış 1 (başka bir pre-commit hook'u ya da husky gibi hook klasörü var:
+    hiçbir şeyi değiştirme, bana bildir) veya 2: dosyalar staged iken
+    taramayı elle çalıştır: `python ~/.claude/scripts/secret_scan.py .`
+  - Hook commit'i durdurursa ya da elle tarama 1 (bulgu) veya 2 (tarama
+    yapılamadı) dönerse commit atma, dur ve incele; değeri ekrana yazma.
+    Commit hash'i olan bir bulgu zaten git geçmişindedir: CLAUDE.md'deki
+    "secret commit edilmişse" adımlarını izle
+  - Hook'u asla `--no-verify` ile atlama
 - Staged değişikliklerin diff'ini analiz ederek conventional commits
   formatında uygun bir ilk commit mesajı üret (diff'in kendisini bana
   dökme, sadece üretilen commit mesajını göster) ve commit'i at
@@ -196,10 +206,20 @@ Aynı kural: test başarısızsa dur; test yoksa bilgi ver ve devam et.
   - Zaten bir feature/fix/chore/docs branch'indeysen onu kullan
   - Çalışma dizinindeki değişiklikler birbirinden bağımsız birden fazla
     konu içeriyorsa, nasıl ayrılacağını bana kısaca sor
-- Commit'ten hemen önce, dosyalar staged iken secret taramasını çalıştır:
-  `python ~/.claude/scripts/secret_scan.py .` (macOS/Linux'ta `python3`)
-  Çıkış 0 ise devam et. Çıkış 1 (bulgu) veya 2 (tarama yapılamadı) ise commit
-  atma, dur ve incele; değeri ekrana yazma
+- Commit'ten hemen önce secret taraması hook'unu doğrula:
+  `python ~/.claude/scripts/secret_scan.py --install-hook .` (macOS/Linux'ta `python3`). Hook'lar bilgisayara ve
+  klona özeldir, GitHub'a gitmez; bu yüzden her seferinde kontrol edilir
+  (tekrar çalıştırmak güvenlidir, kuruluysa dokunmaz).
+  - Çıkış 0: tarama commit sırasında hook ile kendiliğinden çalışır, ayrıca
+    çalıştırma.
+  - Çıkış 1 (başka bir pre-commit hook'u ya da husky gibi hook klasörü var:
+    hiçbir şeyi değiştirme, bana bildir) veya 2: dosyalar staged iken
+    taramayı elle çalıştır: `python ~/.claude/scripts/secret_scan.py .`
+  - Hook commit'i durdurursa ya da elle tarama 1 (bulgu) veya 2 (tarama
+    yapılamadı) dönerse commit atma, dur ve incele; değeri ekrana yazma.
+    Commit hash'i olan bir bulgu zaten git geçmişindedir: CLAUDE.md'deki
+    "secret commit edilmişse" adımlarını izle
+  - Hook'u asla `--no-verify` ile atlama
 - Staged değişikliklerin diff'ini analiz ederek uygun commit mesajını
   üret (diff'in kendisini bana dökme, sadece üretilen mesajı göster) ve
   commit'le
@@ -219,7 +239,8 @@ Aynı kural: test başarısızsa dur; test yoksa bilgi ver ve devam et.
 
 ## SONUÇ RAPORU
 Şu adımların her birinin durumunu ayrı ayrı söyle:
-- Secret taraması: temiz / bulgu var (kaç tane, neye karar verildi) / yapılamadı
+- Secret taraması: temiz / bulgu var (kaç tane, neye karar verildi) / yapılamadı;
+  hook ile mi elle mi çalıştığını da yaz
 - Git commit: başarılı / başarısız
 - GitHub push: başarılı / başarısız
 - Pull Request: merge edildi / açık kaldı (neden) / başarısız — PR linkiyle
