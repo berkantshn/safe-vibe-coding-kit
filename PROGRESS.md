@@ -1,5 +1,16 @@
 # İlerleme Notları
 
+### [2026-12-17 - DESKTOP-RONHK6V] (safe-vibe bağlantısı)
+- **Yapılanlar & Kararlar:**
+  - Kitin hafif sürümü `safe-vibe` (Claude Code eklentisi) yayınlandı: https://github.com/berkantshn/safe-vibe, v1.0.0. Karar: kit "her an açık kurallar" isteyenler için tam sürüm olarak kalır; eklenti genel CLAUDE.md'ye dokunmaz, yalnızca komutla çalışır, merge'den önce sorar.
+  - README'ye (EN + TR) eklentiye bağlantı bölümü eklendi (branch `docs/link-safe-vibe-plugin`).
+- **Son Commit:** 2324631 Merge pull request #13 from berkantshn/chore/release-v1.3.0
+- **Aktif Branch:** main
+- **Sıradaki İlk İş (Next Action):** acvnace'e safe-vibe ile başvuru (metin önce kullanıcıya gösterilecek). İleride kitin eklentinin üstüne kurulması değerlendirilecek: `scripts/secret_scan.py` şu an iki repoda ayrı.
+- **Bilinen Sorunlar / Dikkat Edilmesi Gerekenler:**
+  - Eklenti kitin hook'unu tanır ama kit eklentinin hook'unu tanımaz (foreign sayar, elle tarar). İki aracı birlikte kullanan için sorun değil, ama ileride kit de `safe-vibe` işaretini tanıyabilir.
+  - Bu repo public: PROGRESS.md'ye secret veya kişisel bilgi yazma.
+
 ### [2026-12-17 - DESKTOP-RONHK6V] (sürüm)
 - **Yapılanlar & Kararlar:**
   - Kullanıcı onayıyla v1.3.0 hazırlandı (branch `chore/release-v1.3.0`): `PREVIOUS_KIT_HASHES` listesine v1.3.0 en/tr `CLAUDE.md` parmak izleri eklendi, CHANGELOG'daki [Unreleased] içeriği [1.3.0] başlığına taşındı. Parmak izi testi geçici bir etiketle önce başarısız, ekleme sonrası başarılı görüldü.

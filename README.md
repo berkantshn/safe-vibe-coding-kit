@@ -109,6 +109,10 @@ Before v1.2.0 these were `/resume` and `/ship`. They were renamed because Claude
 
 New repositories are created **private** by default.
 
+## Prefer a lighter version?
+
+[safe-vibe](https://github.com/berkantshn/safe-vibe) is the same workflow as a Claude Code plugin: the upload, continue and check commands and the same pre-commit secret scan, but no global rules and no installer. It never touches your global `CLAUDE.md`, runs only when you type a command, and asks before merging. Install it inside Claude Code with `/plugin marketplace add berkantshn/safe-vibe` and `/plugin install safe-vibe@falcreb`.
+
 ## Good to know
 
 - These are instructions for an AI assistant, not a guarantee. Review what it does, especially before publishing anything.
@@ -200,6 +204,10 @@ Kurmadan önce bilmen gerekenler:
 **Kit'i güncellemek için:** yeni zip'i indirip `python install.py`'yi tekrar çalıştır. Değiştirdiğin dosyalar önce yedeklenir. `CLAUDE.md`'ni daha önce birleştirdiysen, sadece kit'in kuralları değiştiğinde tekrar sorulur.
 
 Yeni repolar varsayılan olarak **private** açılır. Bunlar bir yapay zekâ asistanına verilen talimatlardır, garanti değildir; özellikle bir şeyi yayınlamadan önce yapılanları kontrol et.
+
+### Daha hafif bir sürüm mü istiyorsun?
+
+[safe-vibe](https://github.com/berkantshn/safe-vibe) aynı iş akışının Claude Code eklentisi hâli: upload, continue ve check komutları ve aynı pre-commit secret taraması var, ama genel kurallar ve yükleyici yok. Genel `CLAUDE.md` dosyana dokunmaz, yalnızca sen komut yazınca çalışır ve merge etmeden önce sorar. Claude Code içinde `/plugin marketplace add berkantshn/safe-vibe` ve `/plugin install safe-vibe@falcreb` ile kurulur.
 
 ---
 
