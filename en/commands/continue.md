@@ -14,11 +14,12 @@ IMPORTANT: this command is read-only. It does not change project files, the work
 8. Skim `README.md` and any TODO or known-issue notes.
 9. Compare `PROGRESS.md` with the real git state and flag inconsistencies.
 10. If `.env.example` exists but `.env` does not, tell me. Do not create it.
+11. Check the secret scan hook, read-only: `python ~/.claude/scripts/secret_scan.py --check-hook .` (`python3` on macOS/Linux). If it is not installed or outdated, say so; do not install it (the next `/upload` does).
 
 Finish with this short summary, without long logs:
 - Last environment: [machine and date from PROGRESS.md]
 - Last work: [from PROGRESS.md and recent commits]
-- Current state: [clean / unfinished changes / out of sync / open PR / .env missing]
+- Current state: [clean / unfinished changes / out of sync / open PR / .env missing / scan hook missing]
 - Known issues: [from PROGRESS.md]
 - Security alerts: [critical/high/medium/low counts, or "none open"]
 - Next action: [from PROGRESS.md, otherwise a sensible suggestion]

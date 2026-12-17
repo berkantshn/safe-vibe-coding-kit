@@ -16,13 +16,13 @@ A ready-to-use rule set, slash commands and a hand-picked set of plugins, instal
 | `commands/upload.md` (`yukle.md` in Turkish) | Runs the upload to GitHub, for first upload or update, with secret checks, tests and a PR |
 | `commands/continue.md` (`devam.md` in Turkish) | Read-only summary of where you left off, at the start of each session |
 | `commands/setup.md` (`kurulum.md` in Turkish) | Re-syncs the plugins later, from inside Claude Code |
-| `scripts/secret_scan.py` | Secret scan of git history and staged files. Downloads gitleaks at a fixed version and verifies its checksum |
+| `scripts/secret_scan.py` | Secret scan of git history and staged files, run by a git pre-commit hook that `/upload` installs in each project. Downloads gitleaks at a fixed version and verifies its checksum |
 | `install.py`, `kit_installer.py` | One-command installer: backs up your existing files, copies the kit, installs the plugins and reports the result. `install.py` only checks the Python version first, so even a very old Python gets a clear message |
 | `setup/plugins.json` | The list of plugins and tools the installer sets up |
 
 Why it helps:
 
-- Secrets stay out of git: a [gitleaks](https://github.com/gitleaks/gitleaks) scan runs before every commit, and there are clear steps if one leaks.
+- Secrets stay out of git: a [gitleaks](https://github.com/gitleaks/gitleaks) scan runs as a git pre-commit hook on every commit (installed into each project by `/upload`), and there are clear steps if one leaks.
 - Claude asks before risky actions such as force push, deleting files or changing visibility.
 - `PROGRESS.md` lets you continue on another computer.
 - Claude explains the terms it uses, so you learn as you build.
@@ -128,7 +128,7 @@ Yazılımcı olmadan [Claude Code](https://claude.com/claude-code) ile gerçek p
 | `tr/commands/yukle.md` | `/yukle`: projeyi GitHub'a yükler veya günceller |
 | `tr/commands/devam.md` | `/devam`: kaldığın yeri salt-okunur olarak özetler |
 | `tr/commands/kurulum.md` | `/kurulum`: plugin'leri daha sonra Claude Code içinden yeniden eşitler |
-| `scripts/secret_scan.py` | Git geçmişi ve commit'e girecek dosyalarda secret taraması: gitleaks'i sabit sürümle indirir, checksum ile doğrular |
+| `scripts/secret_scan.py` | Git geçmişi ve commit'e girecek dosyalarda secret taraması; `/yukle`'nin her projeye kurduğu git pre-commit hook'u ile her commit'te çalışır. gitleaks'i sabit sürümle indirir, checksum ile doğrular |
 | `install.py`, `kit_installer.py` | Tek komutluk yükleyici: mevcut dosyalarını yedekler, kit'i kopyalar, plugin'leri kurar ve sonucu raporlar. `install.py` önce sadece Python sürümünü kontrol eder, böylece çok eski bir Python'da bile anlaşılır bir mesaj çıkar |
 | `setup/plugins.json` | Yükleyicinin kurduğu plugin ve araçların listesi |
 

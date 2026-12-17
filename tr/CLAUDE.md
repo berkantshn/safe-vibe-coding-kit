@@ -118,9 +118,14 @@ PROGRESS.md dosyası her /yukle çalıştığında güncellenir ve şu sabit
 
 ## Push Öncesi Kontrol
 - Push etmeden önce kodun çalıştığını/hata vermediğini kontrol et
-- Commit'ten önce (dosyalar staged iken) secret taraması çalıştır:
-  `python ~/.claude/scripts/secret_scan.py .` (macOS/Linux'ta `python3`) — bulgu varsa veya tarama
-  yapılamazsa commit atma, dur ve bildir (secret değerini asla yazma)
+- Secret taraması git pre-commit hook'u ile her commit'te kendiliğinden
+  çalışır; hook'u /yukle kurar (`python ~/.claude/scripts/secret_scan.py --install-hook .`,
+  macOS/Linux'ta `python3`). Hook kurulu değilse commit'ten önce (dosyalar
+  staged iken) taramayı elle çalıştır: `python ~/.claude/scripts/secret_scan.py .`
+  — bulgu varsa veya tarama yapılamazsa commit atma, dur ve bildir (secret
+  değerini asla yazma)
+- Hook'ları asla atlama: `git commit --no-verify` hiçbir koşulda, onayla da
+  kullanılmaz
 - Test dosyaları varsa push öncesi çalıştır. Testler başarısız olursa dur
   ve bildir; proje test içermiyorsa (test dosyası yoksa) bu adımı bilgi
   amaçlı belirt ve devam et — ikisini birbirine karıştırma

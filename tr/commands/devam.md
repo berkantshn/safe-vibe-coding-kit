@@ -24,12 +24,15 @@ işlemi (pull, merge, stash, commit vb.) yapılmaz.
    tutarsızlık varsa belirt (örn. PROGRESS.md'deki commit ile HEAD farklıysa)
 8. Proje kök dizininde .env dosyası var mı kontrol et; `.env.example` var ama
    `.env` yoksa bunu bildir (bu komut dosya oluşturmaz)
+9. Secret taraması hook'unu salt-okunur kontrol et:
+   `python ~/.claude/scripts/secret_scan.py --check-hook .` (macOS/Linux'ta `python3`).
+   Kurulu değilse veya eskiyse bunu belirt; kurma (bir sonraki /yukle kurar)
 
 Sonunda şu formatta kısa bir özet ver — uzun log dökme:
 - Son çalışma ortamı: [PROGRESS.md'den — hangi bilgisayar, ne zaman]
 - En son ne yapıldı: [PROGRESS.md + son commit'lerden özet]
 - Şu an proje durumu: [temiz / yarım kalmış değişiklik var / remote ile
-  senkron değil / açık PR var / .env eksik vb.]
+  senkron değil / açık PR var / .env eksik / tarama hook'u yok vb.]
 - Bilinen sorunlar: [PROGRESS.md'deki ilgili bölümden]
 - Güvenlik uyarıları: [Dependabot — critical/high/medium/low sayıları;
   yoksa "açık uyarı yok"]
