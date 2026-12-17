@@ -4,9 +4,14 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) formatını ta
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-17
+
 ### Eklenenler
 - Secret taraması artık sadece Claude'a verilmiş bir talimat değil: `/upload` (`/yukle`) projeye bir git pre-commit hook'u kuruyor ve git her commit'ten önce taramayı kendisi çalıştırıyor. Bulgu varsa veya tarama yapılamazsa commit duruyor; commit'i Claude da, VS Code da, kullanıcı da atsa fark etmiyor. Başka bir pre-commit hook'una veya husky gibi bir hook klasörüne dokunulmuyor, o projelerde tarama eskisi gibi elle çalışıyor.
 - Git geçmişinde kalmış bir bulgu her commit'i durdurduğu için tarama artık ne yapılacağını da söylüyor (key'i iptal et, geçmişi temizle ya da yanlış alarmsa `.gitleaksignore`'a ekle). Kurallar `git commit --no-verify` ile hook'u atlamayı yasaklıyor.
+
+### Değişenler
+- Yükleyici v1.3.0 `CLAUDE.md` dosyalarını da "değiştirilmemiş kit dosyası" olarak tanıyor; bir sonraki sürüme geçen kullanıcılara gereksiz soru çıkmayacak.
 
 ## [1.2.1] - 2026-12-16
 

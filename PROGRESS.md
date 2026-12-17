@@ -1,5 +1,15 @@
 # İlerleme Notları
 
+### [2026-12-17 - DESKTOP-RONHK6V] (sürüm)
+- **Yapılanlar & Kararlar:**
+  - Kullanıcı onayıyla v1.3.0 hazırlandı (branch `chore/release-v1.3.0`): `PREVIOUS_KIT_HASHES` listesine v1.3.0 en/tr `CLAUDE.md` parmak izleri eklendi, CHANGELOG'daki [Unreleased] içeriği [1.3.0] başlığına taşındı. Parmak izi testi geçici bir etiketle önce başarısız, ekleme sonrası başarılı görüldü.
+- **Son Commit:** 20b410b Merge pull request #12 from berkantshn/feature/secret-scan-git-hook
+- **Aktif Branch:** main
+- **Sıradaki İlk İş (Next Action):** GitHub Releases'ta v1.3.0 zip'inin oluştuğunu kontrol et. Sonra acvnace için yeni repo (eklenti) kararı.
+- **Bilinen Sorunlar / Dikkat Edilmesi Gerekenler:**
+  - Bir sonraki sürümde `CLAUDE.md` değişirse etiketten önce parmak izlerini yine ekle.
+  - Bu repo public: PROGRESS.md'ye secret veya kişisel bilgi yazma.
+
 ### [2026-12-17 - DESKTOP-RONHK6V]
 - **Yapılanlar & Kararlar:**
   - Sebep: acvnace/awesome-vibe-coding-resources #465 reddedildi. Bakımcının haklı bulduğumuz bir tespiti vardı: README "tarama her commit öncesi çalışır" diyordu ama bunu zorlayan bir mekanizma yoktu, sadece Claude'a talimattı.
