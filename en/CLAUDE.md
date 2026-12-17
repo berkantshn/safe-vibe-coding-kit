@@ -67,7 +67,7 @@ Update `PROGRESS.md` on every `/upload`, using this exact template so `/continue
 
 ## Before pushing
 - Check that the code runs.
-- The secret scan runs as a git pre-commit hook on every commit; `/upload` installs it (`python ~/.claude/scripts/secret_scan.py --install-hook .`, `python3` on macOS/Linux). If the hook is not installed, run the scan by hand before committing, with files staged: `python ~/.claude/scripts/secret_scan.py .`. If it finds something or cannot run, do not commit; stop and tell me. Never print a secret value.
+- The secret scan runs as a git pre-commit hook on every commit. Hooks belong to one computer and one clone, so right before committing run `python ~/.claude/scripts/secret_scan.py --install-hook .` (`python3` on macOS/Linux; safe to repeat). If it does not exit 0, run the scan by hand with files staged: `python ~/.claude/scripts/secret_scan.py .`. If it finds something or cannot run, do not commit; stop and tell me. Never print a secret value.
 - Never skip hooks: do not use `git commit --no-verify`, even with approval.
 - Run tests if they exist. If tests fail, stop and tell me. If there are no tests, say so and continue; do not confuse the two cases.
 - Run lint/format tools if the project has them.

@@ -33,12 +33,6 @@ Hangi moda girdiğini bana açıkça söyle, sonra ilgili adımları uygula.
 
 1. GIT BAŞLATMA
 `git init` yap. .git zaten varsa bu adımı atla, yeniden initialize etme.
-Ardından secret taraması hook'unu kur:
-`python ~/.claude/scripts/secret_scan.py --install-hook .` (macOS/Linux'ta `python3`).
-Bu, her commit'ten önce taramayı git'in kendisine çalıştırtır. Çıkış 1 ise
-projede başka bir pre-commit hook'u ya da husky gibi kendi hook klasörü
-vardır: hiçbir şeyi değiştirme, bana bildir; bu projede tarama her
-commit'ten önce elle çalıştırılır.
 
 2. HASSAS BİLGİ TARAMASI
 Kod içinde API key, şifre, token gibi hassas bilgi olup olmadığını tara.
@@ -108,12 +102,20 @@ belirt ve devam et — ikisini birbirine karıştırma.
 11. İLK COMMIT VE GITHUB
 (İlk yüklemede henüz main olmadığı için bu commit doğrudan main'e atılır;
 PR akışı bir sonraki /yukle'den itibaren geçerlidir.)
-- Secret taraması commit sırasında git hook'u ile kendiliğinden çalışır;
-  ayrıca çalıştırma. Hook kurulamadıysa commit'ten hemen önce, dosyalar
-  staged iken elle çalıştır: `python ~/.claude/scripts/secret_scan.py .`
-  (macOS/Linux'ta `python3`). Hook commit'i durdurursa ya da elle tarama
-  1 (bulgu) veya 2 (tarama yapılamadı) dönerse commit atma, dur ve incele;
-  değeri ekrana yazma. Hook'u asla `--no-verify` ile atlama
+- Commit'ten hemen önce secret taraması hook'unu doğrula:
+  `python ~/.claude/scripts/secret_scan.py --install-hook .` (macOS/Linux'ta `python3`). Hook'lar bilgisayara ve
+  klona özeldir, GitHub'a gitmez; bu yüzden her seferinde kontrol edilir
+  (tekrar çalıştırmak güvenlidir, kuruluysa dokunmaz).
+  - Çıkış 0: tarama commit sırasında hook ile kendiliğinden çalışır, ayrıca
+    çalıştırma.
+  - Çıkış 1 (başka bir pre-commit hook'u ya da husky gibi hook klasörü var:
+    hiçbir şeyi değiştirme, bana bildir) veya 2: dosyalar staged iken
+    taramayı elle çalıştır: `python ~/.claude/scripts/secret_scan.py .`
+  - Hook commit'i durdurursa ya da elle tarama 1 (bulgu) veya 2 (tarama
+    yapılamadı) dönerse commit atma, dur ve incele; değeri ekrana yazma.
+    Commit hash'i olan bir bulgu zaten git geçmişindedir: CLAUDE.md'deki
+    "secret commit edilmişse" adımlarını izle
+  - Hook'u asla `--no-verify` ile atlama
 - Staged değişikliklerin diff'ini analiz ederek conventional commits
   formatında uygun bir ilk commit mesajı üret (diff'in kendisini bana
   dökme, sadece üretilen commit mesajını göster) ve commit'i at
@@ -148,11 +150,6 @@ description ve topic'lere bakılabilir). Açıklama ve topic'ler boşsa,
 projeye uygun kısa bir açıklama ve birkaç topic etiketi ekle. Bu proje
 muhtemelen bizim sistemden önce yüklendiği için bu adım hiç yapılmamış
 olabilir.
-
-Secret taraması hook'unu da kontrol et:
-`python ~/.claude/scripts/secret_scan.py --check-hook .` (macOS/Linux'ta `python3`).
-Kurulu değilse veya eskiyse `--install-hook .` ile kur (çıkış 1 ise İLK
-YÜKLEME 1. adımdaki gibi davran).
 
 Bu adım projeyi sisteme "adapte eder" — bir dahaki /yukle çalıştığında
 tekrar tekrar kontrol edilmesine gerek kalmaz.
@@ -209,12 +206,20 @@ Aynı kural: test başarısızsa dur; test yoksa bilgi ver ve devam et.
   - Zaten bir feature/fix/chore/docs branch'indeysen onu kullan
   - Çalışma dizinindeki değişiklikler birbirinden bağımsız birden fazla
     konu içeriyorsa, nasıl ayrılacağını bana kısaca sor
-- Secret taraması commit sırasında git hook'u ile kendiliğinden çalışır;
-  ayrıca çalıştırma. Hook kurulamadıysa commit'ten hemen önce, dosyalar
-  staged iken elle çalıştır: `python ~/.claude/scripts/secret_scan.py .`
-  (macOS/Linux'ta `python3`). Hook commit'i durdurursa ya da elle tarama
-  1 (bulgu) veya 2 (tarama yapılamadı) dönerse commit atma, dur ve incele;
-  değeri ekrana yazma. Hook'u asla `--no-verify` ile atlama
+- Commit'ten hemen önce secret taraması hook'unu doğrula:
+  `python ~/.claude/scripts/secret_scan.py --install-hook .` (macOS/Linux'ta `python3`). Hook'lar bilgisayara ve
+  klona özeldir, GitHub'a gitmez; bu yüzden her seferinde kontrol edilir
+  (tekrar çalıştırmak güvenlidir, kuruluysa dokunmaz).
+  - Çıkış 0: tarama commit sırasında hook ile kendiliğinden çalışır, ayrıca
+    çalıştırma.
+  - Çıkış 1 (başka bir pre-commit hook'u ya da husky gibi hook klasörü var:
+    hiçbir şeyi değiştirme, bana bildir) veya 2: dosyalar staged iken
+    taramayı elle çalıştır: `python ~/.claude/scripts/secret_scan.py .`
+  - Hook commit'i durdurursa ya da elle tarama 1 (bulgu) veya 2 (tarama
+    yapılamadı) dönerse commit atma, dur ve incele; değeri ekrana yazma.
+    Commit hash'i olan bir bulgu zaten git geçmişindedir: CLAUDE.md'deki
+    "secret commit edilmişse" adımlarını izle
+  - Hook'u asla `--no-verify` ile atlama
 - Staged değişikliklerin diff'ini analiz ederek uygun commit mesajını
   üret (diff'in kendisini bana dökme, sadece üretilen mesajı göster) ve
   commit'le
